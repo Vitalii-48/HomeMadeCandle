@@ -32,6 +32,9 @@ class Config:
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
     # Якщо ключ порожній, використовуються демо-дані Нової Пошти
+    # Ім'я бота без @. Якщо задане, телефон підтверджується через Telegram
+    TELEGRAM_BOT_USERNAME = os.environ.get("TELEGRAM_BOT_USERNAME")
+
     NOVA_POSHTA_API_KEY = os.environ.get("NOVA_POSHTA_API_KEY")
 
     # Вимикаємо зайве відстеження змін SQLAlchemy (економить пам'ять)

@@ -281,3 +281,11 @@ class TelegramUser(db.Model):
 
     def __repr__(self):
         return f"<TelegramUser id={self.id} phone={self.phone!r}>"
+
+class PhoneVerification(db.Model):
+    """Одноразовий запит на підтвердження номера через Telegram-бота."""
+
+    token = db.Column(db.String(32), primary_key=True)
+    chat_id = db.Column(db.BigInteger)
+    phone = db.Column(db.String(20))  # заповнюється після Share contact
+    created_at = db.Column(db.DateTime, nullable=False)

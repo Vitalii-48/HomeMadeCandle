@@ -8,6 +8,7 @@ from datetime import datetime
 from extensions import db, migrate, login_manager, csrf
 from models import User
 import click
+from services.telegram_verify import run_polling
 from werkzeug.security import generate_password_hash
 from blueprints.public import bp as public_bp
 from blueprints.shop import bp as shop_bp
@@ -85,6 +86,12 @@ def _register_commands(app):
         db.session.add(user)
         db.session.commit()
         click.echo(f"Адміністратор {email} готовий.")
+
+
+    @app.cli.command("telegram-bot")
+    def telegram_bot():
+        """Запускає бота для підтвердження номерів."""
+        run_polling()
 
 
 def _register_routes(app):
