@@ -8,6 +8,8 @@ from datetime import datetime
 from extensions import db, migrate, login_manager, csrf
 from models import User
 import click
+import logging
+from flask import render_template
 from services.telegram_verify import run_polling
 from werkzeug.security import generate_password_hash
 from blueprints.public import bp as public_bp
@@ -31,6 +33,9 @@ def create_app(config_class=Config):
     Returns:
         app (Flask): сконфігурований екземпляр Flask-застосунку.
     """
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
+    )
     app = Flask(__name__, static_folder="static", template_folder="templates")
     app.config.from_object(config_class)
 
@@ -42,6 +47,7 @@ def create_app(config_class=Config):
     _register_jinja_globals(app)
     _register_routes(app)
     _register_commands(app)
+    _register_error_handlers(app)
 
     return app
 
@@ -72,6 +78,20 @@ def _register_jinja_globals(app):
         return {
             "cart_count": CartService.count()
         }
+
+def _register_error_handlers(app):
+    """Власні сторінки помилок."""
+
+    @app.errorhandler(404)
+    def not_found(error):
+        return render_template("errors/404.html"), 404
+
+    @app.errorhandler(500)
+    def server_error(error):
+        # Flask уже записав traceback у лог, тут лише скасовуємо транзакцію
+        db.session.rollback()
+        return render_template("errors/500.html"), 500
+
 
 def _register_commands(app):
     """CLI-команди: flask create-admin."""

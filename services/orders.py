@@ -2,6 +2,8 @@
 # Бізнес-логіка замовлень: без request, session і render_template
 from datetime import date
 
+from flask import current_app
+
 from extensions import db
 from models import Color, Composition, Order, OrderItem, Product
 
@@ -53,4 +55,5 @@ def create_order(data, cart: list) -> Order:
     order.items = [item for entry in cart if (item := _build_item(entry))]
     order.total_amount = sum(i.unit_price * i.quantity for i in order.items)
     db.session.commit()
+    current_app.logger.info("Створено замовлення %s", order.order_number)
     return order

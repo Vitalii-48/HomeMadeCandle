@@ -5,4 +5,4 @@ from flask import Blueprint
 bp = Blueprint("admin", __name__, url_prefix="/admin", template_folder="templates")
 
 # Імпортуємо маршрути, щоб вони зареєструвалися у Flask
-from . import auth, products, compositions, orders, palette
+from . import auth, products, compositions, orders, palette, validation

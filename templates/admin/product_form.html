@@ -189,12 +189,6 @@
                {% if not product or product.is_active %}checked{% endif %}>
         <label class="form-check-label" for="active">Товар активний</label>
       </div>
-      {% with messages = get_flashed_messages() %}
-        <button id="save-btn" type="submit"
-                class="btn {{ 'btn-primary' if messages else 'btn-success' }}">
-          {{ 'Оновлено' if messages else 'Зберегти все' }}
-        </button>
-      {% endwith %}
     </div>
 
     {{ back_button() }}
