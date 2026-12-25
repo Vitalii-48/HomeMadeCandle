@@ -6,12 +6,16 @@
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from flask_login import LoginManager
+from flask_wtf import CSRFProtect
 
 # ORM для роботи з базою даних
 db = SQLAlchemy()
 
 # Менеджер міграцій схеми БД (Alembic під капотом)
 migrate = Migrate()
+
+# Захист від CSRF-атак
+csrf = CSRFProtect()
 
 # Менеджер аутентифікації користувачів
 login_manager = LoginManager()

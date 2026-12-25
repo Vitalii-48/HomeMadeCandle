@@ -18,6 +18,7 @@ from models import Color, Composition, Product, User
 def app():
     class TestingConfig:
         TESTING = True
+        WTF_CSRF_ENABLED = False
         SECRET_KEY = "test-secret-key"
         SQLALCHEMY_DATABASE_URI = "sqlite://"
         SQLALCHEMY_TRACK_MODIFICATIONS = False

@@ -22,7 +22,7 @@
          data-colors='{{ colors | tojson }}'>
       <h5 class="card-title">{{ product.name }}</h5>
       <p class="card-text text-muted flex-grow-1">
-        {{ product.description[:100] }}{% if product.description and product.description|length > 100 %}...{% endif %}
+        {{ (product.description or "")[:100] }}{% if product.description and product.description|length > 100 %}...{% endif %}
       </p>
 
       {# Базова ціна (оновлюється JS при виборі кольору) #}

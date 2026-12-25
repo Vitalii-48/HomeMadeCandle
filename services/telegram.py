@@ -5,6 +5,8 @@
 #   TELEGRAM_BOT_TOKEN  — токен бота від @BotFather
 #   TELEGRAM_CHAT_ID    — chat_id адміна або групи (можна отримати через @userinfobot)
 
+from html import escape
+
 import requests
 from flask import current_app
 
@@ -48,7 +50,7 @@ def _build_message(order) -> str:
 
     # ── Спосіб доставки ──
     if order.delivery_type == "nova_poshta":
-        delivery = f"Нова Пошта\n  Місто: {order.np_city_name or '—'}\n  Відділення: {order.np_warehouse or '—'}"
+        delivery = f"Нова Пошта\n  Місто: {escape(order.np_city_name or '—')}\n  Відділення: {escape(order.np_warehouse or '—')}"
     else:
         delivery = "Самовивіз"
 
@@ -67,18 +69,18 @@ def _build_message(order) -> str:
             name = item.composition.title
         else:
             name = "—"
-        lines.append(f"  • {name} × {item.quantity} — {int(item.unit_price * item.quantity)} грн.")
+        lines.append(f"  • {escape(name)} × {item.quantity} — {int(item.unit_price * item.quantity)} грн.")
 
     items_text = "\n".join(lines) if lines else "  (порожнє)"
 
     # ── Коментар ──
-    comment_text = f"\n💬 <b>Коментар:</b> {order.comment}" if order.comment else ""
+    comment_text = f"\n💬 <b>Коментар:</b> {escape(order.comment)}" if order.comment else ""
 
     return (
         f"🕯 <b>Нове замовлення #{order.order_number}</b>\n"
         f"━━━━━━━━━━━━━━━━━━━━\n"
-        f"👤 <b>Ім'я:</b> {order.customer_name}\n"
-        f"📞 <b>Телефон:</b> {order.phone}\n"
+        f"👤 <b>Ім'я:</b> {escape(order.customer_name or '')}\n"
+        f"📞 <b>Телефон:</b> {escape(order.phone or '')}\n"
         f"📲 <b>Зв'язок:</b> {contact}\n"
         f"━━━━━━━━━━━━━━━━━━━━\n"
         f"📦 <b>Доставка:</b> {delivery}\n"

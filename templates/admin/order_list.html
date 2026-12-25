@@ -36,9 +36,9 @@
           {% for item in o.items %}
             <li>
               {% if item.product_id %}
-                Товар #{{ item.product_id }},  ({{ item.quantity }} шт × {{ item.unit_price }} грн)
+                {{ item.product.name if item.product else "Товар видалено" }}{% if item.color %}, {{ item.color.color_name }}{% endif %} ({{ item.quantity }} шт × {{ item.unit_price }} грн)
               {% elif item.composition_id %}
-                Композиція #{{ item.composition_id }} ({{ item.quantity }} шт × {{ item.unit_price }} грн)
+                {{ item.composition.title if item.composition else "Композиція" }} ({{ item.quantity }} шт × {{ item.unit_price }} грн)
               {% endif %}
             </li>
           {% endfor %}
