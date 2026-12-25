@@ -2,14 +2,14 @@
 
 from flask import render_template, request, redirect, url_for, jsonify, session, abort
 from extensions import db
-from models import Product, Color, Order, OrderItem, Composition
+from models import Product, Color, Order, Composition
 from services.cart import CartService
+from services.orders import create_order
 from services.otp import generate_otp, verify_otp
 from services.nova_poshta import search_cities, get_warehouses
 from services.telegram import send_order_notification
 from . import bp
 
-from datetime import date
 import re
 
 PHONE_RE = re.compile(r"^\+?\d{10,13}$")
@@ -47,22 +47,6 @@ def validate_checkout(form) -> str | None:
 def price_with_color(product, color):
     modifier = color.price_modifier if color else 0.0
     return round(product.price * (1 + modifier / 100))
-
-
-# ─────────────────────────────────────────────
-# Допоміжна функція: генерація номера замовлення
-# Формат: YYYYMMDD-XXXX, де XXXX — порядковий номер за поточний день
-# Приклад: 20260407-0003 (третє замовлення за 7 квітня 2026)
-# ─────────────────────────────────────────────
-def generate_order_number() -> str:
-    today        = date.today()
-    date_prefix  = today.strftime("%Y%m%d")
-    like_pattern = f"{date_prefix}-%"
-    last = db.session.query(db.func.max(Order.order_number)).filter(
-        Order.order_number.like(like_pattern)
-    ).scalar()
-    count = int(last.split("-")[1]) if last else 0
-    return f"{date_prefix}-{count + 1:04d}"
 
 
 # ─────────────────────────────────────────────
@@ -197,57 +181,7 @@ def checkout():
         if error:
             return render_template("shop/checkout.html", error=error)
 
-        # Генеруємо унікальний номер замовлення у форматі YYYYMMDD-XXXX
-        order_number = generate_order_number()
-
-        # Створюємо запис замовлення
-        order = Order(
-            order_number=order_number,
-            customer_name=form.get("name"),
-            phone=form.get("phone"),
-            contact_method=form.get("contact_method"),
-            comment=form.get("comment"),
-            delivery_type=form.get("delivery_type"),
-            np_city_name=form.get("np_city_name"),
-            np_warehouse=form.get("np_warehouse"),
-            status="new",
-        )
-        db.session.add(order)
-        db.session.flush()  # Отримуємо order.id до commit для OrderItem
-
-        # Додаємо позиції замовлення з кошика
-        total = 0.0
-        for it in cart:
-            if it.get("product_id"):
-                product = db.session.get(Product, it["product_id"])
-                if not product:
-                    continue
-                color = db.session.get(Color, it["color_id"]) if it.get("color_id") else None
-                price = it["unit_price"]
-                db.session.add(OrderItem(
-                    order_id=order.id,
-                    product_id=product.id,
-                    color_id=color.id if color else None,
-                    quantity=it["quantity"],
-                    unit_price=price,
-                ))
-                total += price * it["quantity"]
-
-            elif it.get("composition_id"):
-                composition = db.session.get(Composition, it["composition_id"])
-                if not composition:
-                    continue
-                price = it["unit_price"]
-                db.session.add(OrderItem(
-                    order_id=order.id,
-                    composition_id=composition.id,
-                    quantity=it["quantity"],
-                    unit_price=price,
-                ))
-                total += price * it["quantity"]
-
-        order.total_amount = total
-        db.session.commit()
+        order = create_order(form, cart)
         CartService.clear()
         session["last_order_id"] = order.id
         session.pop("phone_verified", None)
