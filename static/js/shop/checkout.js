@@ -90,6 +90,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const warehouseSelect = document.getElementById('np-warehouse');
     warehouseSelect.innerHTML = '<option value="">Спочатку оберіть місто</option>';
     warehouseSelect.disabled = true;
+    const warehouseSearch = document.getElementById('np-warehouse-search');
+    warehouseSearch.value = '';
+    warehouseSearch.disabled = true;
     const q = this.value.trim();
 
     if (q.length < 2) {
@@ -132,14 +135,33 @@ document.addEventListener('DOMContentLoaded', () => {
     const res        = await fetch(`${apiUrls.warehousesUrl}?city_ref=${cityRef}`);
     const warehouses = await res.json();
     const select     = document.getElementById('np-warehouse');
-    select.innerHTML = '';
     select.disabled  = false;
 
-    warehouses.forEach(w => {
-      const opt       = document.createElement('option');
-      opt.value       = w.name; // у замовленні потрібна назва, а не код
-      opt.textContent = w.name;
-      select.appendChild(opt);
+    const search = document.getElementById('np-warehouse-search');
+    search.disabled = false;
+    search.value = '';
+    search.oninput = () => showWarehouses(warehouses, search.value);
+    showWarehouses(warehouses, '');
+  }
+
+  // Список з групами «Відділення» і «Поштомати», відфільтрований пошуком
+  function showWarehouses(warehouses, query) {
+    const select = document.getElementById('np-warehouse');
+    const text   = query.trim().toLowerCase();
+    const found  = warehouses.filter(w => w.name.toLowerCase().includes(text));
+    select.replaceChildren(new Option(found.length ? 'Оберіть пункт видачі' : 'Нічого не знайдено', ''));
+
+    const groups = {
+      'Відділення': found.filter(w => !w.name.startsWith('Поштомат')),
+      'Поштомати':  found.filter(w => w.name.startsWith('Поштомат')),
+    };
+    Object.entries(groups).forEach(([label, items]) => {
+      if (!items.length) return;
+      const group = document.createElement('optgroup');
+      group.label = label;
+      // у замовленні потрібна назва, а не код
+      items.forEach(w => group.appendChild(new Option(w.name, w.name)));
+      select.appendChild(group);
     });
   }
 
