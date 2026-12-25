@@ -63,6 +63,11 @@ def verify_otp(phone: str, code: str) -> bool:
         session.pop("otp", None)  # очищаємо прострочений код
         return False
     if otp["code"] != code:
+        otp["attempts"] = otp.get("attempts", 0) + 1
+        if otp["attempts"] >= 5:
+            session.pop("otp", None)
+        else:
+            session["otp"] = otp
         return False
 
     # Код вірний — очищаємо та фіксуємо верифікований номер

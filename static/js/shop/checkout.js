@@ -57,6 +57,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Перевірка до відправки, щоб не втратити заповнену форму
+  document.getElementById('submit-btn').form.addEventListener('submit', e => {
+    const isNp = document.querySelector('input[name="delivery_type"]:checked').value === 'nova_poshta';
+    if (isNp && (!document.getElementById('np-city-name').value
+              || !document.getElementById('np-warehouse').value)) {
+      e.preventDefault();
+      alert('Оберіть місто зі списку та відділення');
+    }
+  });
+
   // ─────────────────────────────────────────────
   // ПЕРЕМИКАННЯ СПОСОБУ ДОСТАВКИ
   // Показуємо/ховаємо поля Нової Пошти залежно від вибору
@@ -75,6 +85,11 @@ document.addEventListener('DOMContentLoaded', () => {
   let cityTimeout;
   document.getElementById('np-city-input').addEventListener('input', function () {
     clearTimeout(cityTimeout);
+    // Текст міста змінили — старий вибір більше не дійсний
+    document.getElementById('np-city-name').value = '';
+    const warehouseSelect = document.getElementById('np-warehouse');
+    warehouseSelect.innerHTML = '<option value="">Спочатку оберіть місто</option>';
+    warehouseSelect.disabled = true;
     const q = this.value.trim();
 
     if (q.length < 2) {
@@ -122,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     warehouses.forEach(w => {
       const opt       = document.createElement('option');
-      opt.value       = w.ref;
+      opt.value       = w.name; // у замовленні потрібна назва, а не код
       opt.textContent = w.name;
       select.appendChild(opt);
     });

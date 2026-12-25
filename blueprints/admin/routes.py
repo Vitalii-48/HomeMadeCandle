@@ -135,7 +135,8 @@ def product_edit(product_id=None):
         max_order = db.session.scalar(
             select(func.max(ProductImage.sort_order))
             .where(ProductImage.product_id == product.id)
-        ) or -1
+        )
+        max_order = -1 if max_order is None else max_order
 
         for i, file in enumerate(files):
             if file and file.filename:
@@ -197,7 +198,8 @@ def image_add(product_id):
     max_order = db.session.scalar(
         select(func.max(ProductImage.sort_order))
         .where(ProductImage.product_id == product_id)
-    ) or -1
+    )
+    max_order = -1 if max_order is None else max_order
 
     saved = 0
     for i, file in enumerate(files):
@@ -386,9 +388,12 @@ def composition_edit(comp_id):
         file = request.files.get("image")
         if file and file.filename:
             try:
-                if comp.image:
-                    delete_images([comp.image, f"preview_{comp.image}"])
+                # спочатку зберігаємо нове фото, і лише потім видаляємо старі
                 filename, preview = save_image(file)
+                old_images = list(comp.images)
+                delete_images([n for i in old_images for n in (i.filename, i.preview_filename)])
+                for old in old_images:
+                    db.session.delete(old)
                 db.session.add(CompositionImage(
                     composition_id=comp.id,
                     filename=filename,
@@ -410,8 +415,7 @@ def composition_edit(comp_id):
 @login_required
 def composition_delete(comp_id):
     comp = db.get_or_404(Composition, comp_id)
-    if comp.image:
-        delete_images([comp.image, f"preview_{comp.image}"])
+    delete_images([n for i in comp.images for n in (i.filename, i.preview_filename)])
     db.session.delete(comp)
     db.session.commit()
     flash("Композицію успішно видалено!")

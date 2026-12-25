@@ -5,7 +5,10 @@
 from flask import Flask
 from config import Config
 from datetime import datetime
-from extensions import db, migrate, login_manager
+from extensions import db, migrate, login_manager, csrf
+from models import User
+import click
+from werkzeug.security import generate_password_hash
 from blueprints.public import bp as public_bp
 from blueprints.shop import bp as shop_bp
 from blueprints.admin import bp as admin_bp
@@ -30,10 +33,14 @@ def create_app(config_class=Config):
     app = Flask(__name__, static_folder="static", template_folder="templates")
     app.config.from_object(config_class)
 
+    if not app.config.get("SECRET_KEY") or not app.config.get("SQLALCHEMY_DATABASE_URI"):
+        raise RuntimeError("Заповніть HMC_SECRET_KEY та HMC_DATABASE_URL у файлі .env")
+
     _register_extensions(app)
     _register_blueprints(app)
     _register_jinja_globals(app)
     _register_routes(app)
+    _register_commands(app)
 
     return app
 
@@ -43,6 +50,7 @@ def _register_extensions(app):
     db.init_app(app)
     migrate.init_app(app, db)
     login_manager.init_app(app)
+    csrf.init_app(app)
 
 
 def _register_blueprints(app):
@@ -63,6 +71,21 @@ def _register_jinja_globals(app):
         return {
             "cart_count": CartService.count()
         }
+
+def _register_commands(app):
+    """CLI-команди: flask create-admin."""
+
+    @app.cli.command("create-admin")
+    @click.option("--email", prompt=True)
+    @click.password_option()
+    def create_admin(email, password):
+        """Створює адміністратора або змінює пароль наявного."""
+        user = User.query.filter_by(email=email).first() or User(email=email)
+        user.password_hash = generate_password_hash(password)
+        db.session.add(user)
+        db.session.commit()
+        click.echo(f"Адміністратор {email} готовий.")
+
 
 def _register_routes(app):
     """Реєстрація службових маршрутів застосунку."""

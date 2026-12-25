@@ -25,7 +25,14 @@ class Config:
     # --- База даних ---
     # URI підключення до PostgreSQL (або SQLite для локальної розробки).
     # Формат: postgresql://user:password@host:port/dbname
-    SQLALCHEMY_DATABASE_URI = os.environ.get("HMC_DATABASE_URL")
+    SQLALCHEMY_DATABASE_URI = (os.environ.get("HMC_DATABASE_URL") or "").replace(
+        "postgres://", "postgresql://", 1
+    )
+    # Supabase закриває неактивні з'єднання, тому перевіряємо їх перед запитом
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
+
+    # Якщо ключ порожній, використовуються демо-дані Нової Пошти
+    NOVA_POSHTA_API_KEY = os.environ.get("NOVA_POSHTA_API_KEY")
 
     # Вимикаємо зайве відстеження змін SQLAlchemy (економить пам'ять)
     SQLALCHEMY_TRACK_MODIFICATIONS = False

@@ -1,6 +1,6 @@
 # blueprints/shop/routes.py
 
-from flask import render_template, request, redirect, url_for, jsonify, session
+from flask import render_template, request, redirect, url_for, jsonify, session, abort
 from extensions import db
 from models import Product, Color, Order, OrderItem, Composition
 from services.cart import CartService
@@ -10,6 +10,34 @@ from services.telegram import send_order_notification
 from . import bp
 
 from datetime import date
+import re
+
+PHONE_RE = re.compile(r"^\+?\d{10,13}$")
+CONTACT_METHODS = {"phone", "viber", "telegram"}
+DELIVERY_TYPES = {"nova_poshta", "pickup"}
+
+
+def parse_quantity(value) -> int:
+    """Кількість з запиту: ціле число від 1 до 99."""
+    try:
+        return min(99, max(1, int(value)))
+    except (TypeError, ValueError):
+        return 1
+
+
+def validate_checkout(form) -> str | None:
+    """Повертає текст помилки або None, якщо дані коректні."""
+    if not form.get("name", "").strip():
+        return "Введіть ім'я"
+    if form.get("contact_method") not in CONTACT_METHODS:
+        return "Оберіть спосіб зв'язку"
+    if form.get("delivery_type") not in DELIVERY_TYPES:
+        return "Оберіть спосіб доставки"
+    if form.get("delivery_type") == "nova_poshta" and not (
+        form.get("np_city_name") and form.get("np_warehouse")
+    ):
+        return "Оберіть місто та відділення Нової Пошти"
+    return None
 
 
 # ─────────────────────────────────────────────
@@ -30,9 +58,10 @@ def generate_order_number() -> str:
     today        = date.today()
     date_prefix  = today.strftime("%Y%m%d")
     like_pattern = f"{date_prefix}-%"
-    count = db.session.query(db.func.count(Order.id)).filter(
+    last = db.session.query(db.func.max(Order.order_number)).filter(
         Order.order_number.like(like_pattern)
-    ).scalar() or 0
+    ).scalar()
+    count = int(last.split("-")[1]) if last else 0
     return f"{date_prefix}-{count + 1:04d}"
 
 
@@ -100,7 +129,7 @@ def cart():
 # ─────────────────────────────────────────────
 @bp.route("/cart/add", methods=["POST"])
 def cart_add():
-    data           = request.get_json()
+    data           = request.get_json(silent=True) or {}
     product_id     = data.get("product_id")
     composition_id = data.get("composition_id")
 
@@ -108,15 +137,19 @@ def cart_add():
         product  = db.get_or_404(Product, product_id)
         color_id = data.get("color_id")
         color    = db.session.get(Color, color_id) if color_id else None
-        qty      = max(1, int(data.get("quantity", 1)))
+        if not product.is_active or (color and color.product_id != product.id):
+            return jsonify({"ok": False, "error": "Товар недоступний"}), 400
+        qty      = parse_quantity(data.get("quantity"))
         price    = price_with_color(product, color)
         CartService.add_product(product.id, color.id if color else None, qty, price)
         return jsonify({"ok": True, "cart_count": CartService.count()})
 
     if composition_id:
         composition = db.get_or_404(Composition, composition_id)
-        qty         = max(1, int(data.get("quantity", 1)))
-        CartService.add_composition(composition_id, qty, composition.price)
+        if not composition.is_active:
+            return jsonify({"ok": False, "error": "Композиція недоступна"}), 400
+        qty         = parse_quantity(data.get("quantity"))
+        CartService.add_composition(composition.id, qty, composition.price)
         return jsonify({"ok": True, "cart_count": CartService.count()})
 
     return jsonify({"ok": False, "error": "no item", "cart_count": CartService.count()})
@@ -127,7 +160,7 @@ def cart_add():
 # ─────────────────────────────────────────────
 @bp.route("/cart/update/<int:index>", methods=["POST"])
 def cart_update(index):
-    qty = request.get_json().get("quantity", 1)
+    qty = parse_quantity((request.get_json(silent=True) or {}).get("quantity"))
     CartService.update_quantity(index, qty)
     return jsonify({"ok": True})
 
@@ -159,6 +192,10 @@ def checkout():
         # Якщо кошик порожній — повертаємо назад без створення замовлення
         if not cart:
             return redirect(url_for("shop.cart"))
+
+        error = validate_checkout(form)
+        if error:
+            return render_template("shop/checkout.html", error=error)
 
         # Генеруємо унікальний номер замовлення у форматі YYYYMMDD-XXXX
         order_number = generate_order_number()
@@ -212,6 +249,8 @@ def checkout():
         order.total_amount = total
         db.session.commit()
         CartService.clear()
+        session["last_order_id"] = order.id
+        session.pop("phone_verified", None)
 
         # Відправляємо повідомлення в Telegram після успішного збереження.
         # Помилка відправки не скасовує замовлення (обробляється всередині сервісу).
@@ -227,6 +266,9 @@ def checkout():
 # ─────────────────────────────────────────────
 @bp.route("/order/success/<int:order_id>")
 def order_success(order_id):
+    # Чуже замовлення не можна переглянути, підставивши інший id в URL
+    if session.get("last_order_id") != order_id:
+        abort(404)
     order = db.get_or_404(Order, order_id)
     return render_template("shop/order_success.html", order=order)
 
@@ -237,8 +279,8 @@ def order_success(order_id):
 @bp.route("/verify/send", methods=["POST"])
 def send_verification():
     phone = request.get_json().get("phone", "").strip()
-    if not phone:
-        return jsonify({"ok": False, "error": "Введіть номер"})
+    if not PHONE_RE.match(phone):
+        return jsonify({"ok": False, "error": "Номер у форматі +380XXXXXXXXX"})
     code = generate_otp(phone)
     # ЕМУЛЯЦІЯ: в продакшні код надсилається через SMS-сервіс (Twilio тощо)
     return jsonify({"ok": True, "demo_code": code})
