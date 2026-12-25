@@ -23,12 +23,20 @@
     <div class="col-12 col-md-6">
       <label class="form-label">Телефон</label>
       <div class="input-group">
-        <input name="phone" id="phone" type="tel" class="form-control" required>
-        <button class="btn btn-outline-secondary" type="button" id="send-code-btn">
+        <input name="phone" id="phone" type="tel" class="form-control" required
+               {% if config.TELEGRAM_BOT_USERNAME %}readonly placeholder="Підтягнеться з Telegram"{% endif %}>
+        <button class="btn btn-outline-secondary{% if config.TELEGRAM_BOT_USERNAME %} d-none{% endif %}" type="button" id="send-code-btn">
           Отримати код
         </button>
       </div>
     </div>
+
+    {% if config.TELEGRAM_BOT_USERNAME %}
+    <div class="col-12 col-md-6 d-flex align-items-end gap-2 flex-wrap">
+      <button class="btn btn-outline-primary" type="button" id="tg-verify-btn">Підтвердити через Telegram</button>
+      <a id="tg-link" class="btn btn-primary d-none" target="_blank" rel="noopener">Відкрити бота</a>
+    </div>
+    {% endif %}
 
     <!-- Поле для OTP (ховається до натискання "Отримати код") -->
     <div class="col-12 col-md-6" id="code-section" style="display:none">
@@ -135,4 +143,5 @@
 
 {% block scripts %}
   <script src="{{ url_for('static', filename='js/shop/checkout.js') }}"></script>
+{% if config.TELEGRAM_BOT_USERNAME %}<script src="{{ url_for('static', filename='js/shop/telegram_verify.js') }}"></script>{% endif %}
 {% endblock %}

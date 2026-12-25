@@ -1,6 +1,6 @@
 # blueprints/shop/routes.py
 
-from flask import render_template, request, redirect, url_for, jsonify, session, abort
+from flask import render_template, request, redirect, url_for, jsonify, session, abort, current_app
 from extensions import db
 from models import Product, Color, Order, Composition
 from services.cart import CartService
@@ -212,6 +212,8 @@ def order_success(order_id):
 # ─────────────────────────────────────────────
 @bp.route("/verify/send", methods=["POST"])
 def send_verification():
+    if current_app.config.get("TELEGRAM_BOT_USERNAME"):
+        abort(404)
     phone = request.get_json().get("phone", "").strip()
     if not PHONE_RE.match(phone):
         return jsonify({"ok": False, "error": "Номер у форматі +380XXXXXXXXX"})
@@ -226,6 +228,8 @@ def send_verification():
 # ─────────────────────────────────────────────
 @bp.route("/verify/check", methods=["POST"])
 def check_verification():
+    if current_app.config.get("TELEGRAM_BOT_USERNAME"):
+        abort(404)  # демо-код вимкнено, інакше бота можна обійти
     data  = request.get_json()
     phone = data.get("phone", "")
     code  = data.get("code", "")
