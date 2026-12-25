@@ -23,8 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (data.ok) {
       document.getElementById('code-section').style.display = 'block';
-      // ЕМУЛЯЦІЯ: в продакшні код надсилається SMS, тут показуємо у alert
-      alert(`Ваш код: ${data.demo_code}`);
+      alert('SMS з кодом надіслано. Введіть код з повідомлення.');
     } else {
       alert(data.error || 'Помилка при відправці коду');
     }

@@ -24,8 +24,8 @@
       <label class="form-label">Телефон</label>
       <div class="input-group">
         <input name="phone" id="phone" type="tel" class="form-control" required
-               {% if config.TELEGRAM_BOT_USERNAME %}readonly placeholder="Підтягнеться з Telegram"{% endif %}>
-        <button class="btn btn-outline-secondary{% if config.TELEGRAM_BOT_USERNAME %} d-none{% endif %}" type="button" id="send-code-btn">
+               {% if config.TELEGRAM_BOT_USERNAME and not config.OTP_DEMO %}readonly placeholder="Підтягнеться з Telegram"{% else %}placeholder="+380XXXXXXXXX"{% endif %}>
+        <button class="btn btn-outline-secondary{% if config.TELEGRAM_BOT_USERNAME and not config.OTP_DEMO %} d-none{% endif %}" type="button" id="send-code-btn">
           Отримати код
         </button>
       </div>

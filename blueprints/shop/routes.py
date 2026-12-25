@@ -5,6 +5,7 @@ from extensions import db
 from models import Product, Color, Order, Composition
 from services.cart import CartService
 from services.orders import create_order
+from services.sms import send_sms
 from services.otp import generate_otp, verify_otp
 from services.nova_poshta import search_cities, get_warehouses
 from services.telegram import send_order_notification
@@ -212,14 +213,14 @@ def order_success(order_id):
 # ─────────────────────────────────────────────
 @bp.route("/verify/send", methods=["POST"])
 def send_verification():
-    if current_app.config.get("TELEGRAM_BOT_USERNAME"):
+    if current_app.config.get("TELEGRAM_BOT_USERNAME") and not current_app.config.get("OTP_DEMO"):
         abort(404)
     phone = request.get_json().get("phone", "").strip()
     if not PHONE_RE.match(phone):
         return jsonify({"ok": False, "error": "Номер у форматі +380XXXXXXXXX"})
     code = generate_otp(phone)
-    # ЕМУЛЯЦІЯ: в продакшні код надсилається через SMS-сервіс (Twilio тощо)
-    return jsonify({"ok": True, "demo_code": code})
+    send_sms(phone, f"HomeMadeCandle: ваш код {code}")
+    return jsonify({"ok": True})
 
 
 # ─────────────────────────────────────────────
@@ -228,7 +229,7 @@ def send_verification():
 # ─────────────────────────────────────────────
 @bp.route("/verify/check", methods=["POST"])
 def check_verification():
-    if current_app.config.get("TELEGRAM_BOT_USERNAME"):
+    if current_app.config.get("TELEGRAM_BOT_USERNAME") and not current_app.config.get("OTP_DEMO"):
         abort(404)  # демо-код вимкнено, інакше бота можна обійти
     data  = request.get_json()
     phone = data.get("phone", "")

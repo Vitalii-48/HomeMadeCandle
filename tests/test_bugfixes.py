@@ -46,3 +46,15 @@ def test_nova_poshta_requires_warehouse(app, client, sample_data):
 
     assert response.status_code == 200
     assert Order.query.count() == 0
+
+
+def test_code_is_sent_by_sms_and_not_returned_to_browser(client, monkeypatch):
+    sent = []
+    monkeypatch.setattr("blueprints.shop.routes.send_sms", lambda phone, text: sent.append(text))
+
+    response = client.post("/verify/send", json={"phone": "+380991112233"})
+
+    assert response.json == {"ok": True}
+    code = sent[0].split()[-1]
+    check = client.post("/verify/check", json={"phone": "+380991112233", "code": code})
+    assert check.json["ok"]

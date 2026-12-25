@@ -35,6 +35,9 @@ class Config:
     # Ім'я бота без @. Якщо задане, телефон підтверджується через Telegram
     TELEGRAM_BOT_USERNAME = os.environ.get("TELEGRAM_BOT_USERNAME")
 
+    # OTP_DEMO=1 залишає демо-код поруч із Telegram (лише для навчання!)
+    OTP_DEMO = os.environ.get("OTP_DEMO") == "1"
+
     NOVA_POSHTA_API_KEY = os.environ.get("NOVA_POSHTA_API_KEY")
 
     # Вимикаємо зайве відстеження змін SQLAlchemy (економить пам'ять)
