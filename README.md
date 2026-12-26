@@ -30,8 +30,6 @@ templates/, static/  frontend
 tests/               automated tests
 ```
 
-QA documents: [TESTING.md](TESTING.md), [MANUAL_TEST_CHECKLIST.md](MANUAL_TEST_CHECKLIST.md).
-
 ## Local setup
 
 ```bash
