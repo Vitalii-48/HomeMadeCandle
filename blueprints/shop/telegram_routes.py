@@ -1,6 +1,9 @@
-from flask import abort, current_app, jsonify, session
+from hmac import compare_digest
 
-from services.telegram_verify import create_request, get_active
+from flask import abort, current_app, jsonify, request, session
+
+from extensions import csrf
+from services.telegram_verify import create_request, get_active, handle_update
 from . import bp
 
 
@@ -21,3 +24,14 @@ def telegram_status():
         return jsonify({"verified": False})
     session["phone_verified"] = item.phone
     return jsonify({"verified": True, "phone": item.phone})
+
+
+@bp.route("/telegram/webhook", methods=["POST"])
+@csrf.exempt  # запит надсилає Telegram, замість CSRF перевіряємо секрет
+def telegram_webhook():
+    secret = current_app.config.get("TELEGRAM_WEBHOOK_SECRET")
+    received = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
+    if not secret or not compare_digest(received.encode(), secret.encode()):
+        abort(403)
+    handle_update(request.get_json(silent=True) or {})
+    return "", 200

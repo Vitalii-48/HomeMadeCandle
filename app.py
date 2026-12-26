@@ -10,7 +10,7 @@ from models import User
 import click
 import logging
 from flask import render_template
-from services.telegram_verify import run_polling
+from services.telegram_verify import delete_webhook, run_polling, set_webhook
 from werkzeug.security import generate_password_hash
 from blueprints.public import bp as public_bp
 from blueprints.shop import bp as shop_bp
@@ -112,6 +112,22 @@ def _register_commands(app):
     def telegram_bot():
         """Запускає бота для підтвердження номерів."""
         run_polling()
+
+
+    @app.cli.command("set-webhook")
+    @click.argument("site_url")
+    def set_webhook_command(site_url):
+        """Підключає бота до сайту: flask set-webhook https://..."""
+        if not app.config.get("TELEGRAM_WEBHOOK_SECRET"):
+            raise click.ClickException("Додайте TELEGRAM_WEBHOOK_SECRET у .env")
+        set_webhook(site_url)
+        click.echo("Webhook увімкнено.")
+
+    @app.cli.command("delete-webhook")
+    def delete_webhook_command():
+        """Вимикає webhook."""
+        delete_webhook()
+        click.echo("Webhook вимкнено.")
 
 
 def _register_routes(app):

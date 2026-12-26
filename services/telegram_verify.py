@@ -98,3 +98,18 @@ def run_polling() -> None:
             time.sleep(5)
         finally:
             db.session.remove()
+
+
+def set_webhook(site_url: str) -> None:
+    """Каже Telegram надсилати повідомлення бота на сайт."""
+    _call(
+        "setWebhook",
+        url=f"{site_url.rstrip('/')}/telegram/webhook",
+        secret_token=current_app.config["TELEGRAM_WEBHOOK_SECRET"],
+        allowed_updates=["message"],
+    )
+
+
+def delete_webhook() -> None:
+    """Вимикає webhook, щоб знову працював локальний polling."""
+    _call("deleteWebhook")

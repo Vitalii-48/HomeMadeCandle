@@ -38,6 +38,9 @@ class Config:
     # OTP_DEMO=1 залишає демо-код поруч із Telegram (лише для навчання!)
     OTP_DEMO = os.environ.get("OTP_DEMO") == "1"
 
+    # Секрет webhook: довільний рядок з латинських літер і цифр
+    TELEGRAM_WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET")
+
     NOVA_POSHTA_API_KEY = os.environ.get("NOVA_POSHTA_API_KEY")
 
     # Вимикаємо зайве відстеження змін SQLAlchemy (економить пам'ять)
