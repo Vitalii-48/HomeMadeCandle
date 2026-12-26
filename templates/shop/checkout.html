@@ -5,6 +5,26 @@
 <div class="container py-4">
   <h1 class="h4 mb-4">Оформлення замовлення</h1>
 
+  {% if items %}
+    <div class="card mb-4">
+      <div class="card-header fw-semibold">Ваше замовлення</div>
+      <ul class="list-group list-group-flush">
+        {% for it in items %}
+          <li class="list-group-item d-flex justify-content-between gap-3">
+            <span>
+              {{ it.product.name if it.product else it.composition.title }}{% if it.color %}, {{ it.color.color_name }}{% endif %}
+              × {{ it.quantity }}
+            </span>
+            <span class="text-nowrap">{{ it.subtotal }} грн.</span>
+          </li>
+        {% endfor %}
+        <li class="list-group-item d-flex justify-content-between fw-bold">
+          <span>Всього</span><span class="text-nowrap">{{ total }} грн.</span>
+        </li>
+      </ul>
+    </div>
+  {% endif %}
+
   <!-- Повідомлення про помилку (наприклад, не підтверджено телефон) -->
   {% if error %}
     <div class="alert alert-danger">{{ error }}</div>

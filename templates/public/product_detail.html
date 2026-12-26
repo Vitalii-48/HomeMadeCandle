@@ -43,17 +43,16 @@
     <!-- ===== ПРАВА КОЛОНКА: ІНФОРМАЦІЯ ПРО ТОВАР ===== -->
     <div class="col-12 col-md-6">
       <h1 class="h4 mb-3">{{ product.name }}</h1>
-      <p class="text-muted">{{ product.description }}</p>
+      <p class="text-muted">{{ product.description or "" }}</p>
 
       <!-- Характеристики товару -->
       <ul class="list-unstyled small text-muted mb-3">
-        <li><strong>Віск:</strong> {{ product.wax_type }}</li>
-        <li><strong>Категорія:</strong> {{ product.category }}</li>
-        <li>
-          <strong>Розміри:</strong>
-          д {{ product.length|int }} мм × ш {{ product.width|int }} мм × в {{ product.height|int }} мм
-        </li>
-        <li><strong>Вага:</strong> {{ product.weight|int }} г</li>
+        {% if product.wax_type %}<li><strong>Віск:</strong> {{ product.wax_type }}</li>{% endif %}
+        {% if product.category %}<li><strong>Категорія:</strong> {{ product.category }}</li>{% endif %}
+        {% if product.length and product.width and product.height %}
+          <li><strong>Розміри:</strong> д {{ product.length }} мм × ш {{ product.width }} мм × в {{ product.height }} мм</li>
+        {% endif %}
+        {% if product.weight %}<li><strong>Вага:</strong> {{ product.weight }} г</li>{% endif %}
       </ul>
 
       <!-- Вибір кольору (підключається окремий partial) -->

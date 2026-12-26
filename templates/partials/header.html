@@ -9,14 +9,7 @@
       <a class="btn btn-outline-secondary btn-sm ms-auto me-2 d-md-none position-relative"
          href="{{ url_for('shop.cart') }}">
         🛒
-        <!-- 🔴 Бейдж кількості -->
-        {% if cart_count %}
-        <span id="cart-count-badge"
-          class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-          style="font-size: 0.65rem;">
-          {{ cart_count }}
-        </span>
-        {% endif %}
+        <span class="cart-badge badge rounded-pill bg-danger position-absolute top-0 start-100 translate-middle{% if not cart_count %} d-none{% endif %}">{{ cart_count }}</span>
       </a>
 
       <button class="navbar-toggler" type="button"
@@ -44,7 +37,7 @@
           </li>
           <li class="nav-item">
             <a class="nav-link {% if request.endpoint == 'shop.cart' %}active fw-bold{% endif %}"
-               href="{{ url_for('shop.cart') }}">Кошик</a>
+               href="{{ url_for('shop.cart') }}">Кошик <span class="cart-badge badge rounded-pill bg-danger{% if not cart_count %} d-none{% endif %}">{{ cart_count }}</span></a>
           </li>
         </ul>
       </div>

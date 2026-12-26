@@ -115,6 +115,12 @@ def cart_remove(index):
 # ─────────────────────────────────────────────
 # ОФОРМЛЕННЯ ЗАМОВЛЕННЯ
 # ─────────────────────────────────────────────
+def render_checkout(error: str | None = None):
+    """Сторінка оформлення разом зі списком товарів із кошика."""
+    items, total = CartService.get_items()
+    return render_template("shop/checkout.html", error=error, items=items, total=total)
+
+
 @bp.route("/checkout", methods=["GET", "POST"])
 def checkout():
     if request.method == "POST":
@@ -124,8 +130,7 @@ def checkout():
 
         # Перевіряємо що номер телефону верифіковано через OTP у цій сесії
         if not verification.is_confirmed(phone):
-            return render_template("shop/checkout.html",
-                                   error="Підтвердіть номер телефону")
+            return render_checkout("Підтвердіть номер телефону")
 
         # Якщо кошик порожній — повертаємо назад без створення замовлення
         if not cart:
@@ -133,14 +138,13 @@ def checkout():
 
         error = validate_checkout(form)
         if error:
-            return render_template("shop/checkout.html", error=error)
+            return render_checkout(error)
 
         # По-справжньому номер підтверджує лише Telegram, демо-код ні
         by_telegram = verification.confirmed_by_telegram()
         if (form["contact_method"] == "telegram" and not by_telegram
                 and current_app.config.get("TELEGRAM_BOT_USERNAME")):
-            return render_template("shop/checkout.html",
-                                   error="Підтвердіть номер через Telegram")
+            return render_checkout("Підтвердіть номер через Telegram")
 
         order = create_order(form, cart, phone_verified=by_telegram)
         CartService.clear()
@@ -153,7 +157,7 @@ def checkout():
 
         return redirect(url_for("shop.order_success", order_id=order.id))
 
-    return render_template("shop/checkout.html")
+    return render_checkout()
 
 
 # ─────────────────────────────────────────────

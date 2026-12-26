@@ -24,3 +24,13 @@ def test_composition_photo_is_replaced(client, admin_user, monkeypatch):
 
     composition = Composition.query.filter_by(title="Нова").one()
     assert [i.filename for i in composition.images] == ["b.jpg"]
+
+
+def test_checkout_shows_order_summary(client, sample_data):
+    client.post("/cart/add",
+                json={"product_id": sample_data["product_id"], "quantity": 2})
+
+    response = client.get("/checkout")
+
+    assert "Ваше замовлення" in response.text
+    assert "× 2" in response.text
