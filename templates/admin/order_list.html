@@ -1,55 +1,64 @@
 {% extends "base.html" %}
+{% set contacts = {"phone": "Телефон", "viber": "Viber", "telegram": "Telegram"} %}
 {% block content %}
 <div class="container">
   <h1 class="h4 mb-3">Замовлення</h1>
+  <div class="btn-group mb-3">
+    {% for value, label in [("", "Усі"), ("new", "Нові"), ("sent", "Відправлені")] %}
+      <a class="btn btn-sm btn-outline-primary {% if status == value %}active{% endif %}"
+         href="{{ url_for('admin.order_list', status=value or None) }}">{{ label }}</a>
+    {% endfor %}
+  </div>
   <div class="list-group">
     {% for o in orders %}
       <div class="list-group-item">
-        <div class="d-flex justify-content-between">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
           <div>
             <div class="fw-semibold">#{{ o.order_number }} • {{ o.customer_name }}</div>
-            <div class="small text-muted">{{ o.contact_method }}: {{ o.phone }}
-              {% if not o.phone_verified %}<span class="badge bg-secondary">номер не підтверджено</span>{% endif %}</div>
+            <div class="small">
+              {{ contacts.get(o.contact_method, o.contact_method) }}:
+              <a href="tel:{{ o.phone }}">{{ o.phone }}</a>
+              {% if not o.phone_verified %}<span class="badge bg-secondary">номер не підтверджено</span>{% endif %}
+            </div>
             <div class="small text-muted">
               Статус:
-              {% if o.status == "sent" %}
-                <span class="badge bg-success">Відправлене</span>
-              {% elif o.status == "new" %}
-                <span class="badge bg-warning">Нове</span>
-              {% else %}
-                {{ o.status }}
-              {% endif %}
+              {% if o.status == "sent" %}<span class="badge bg-success">Відправлене</span>
+              {% else %}<span class="badge text-bg-warning">Нове</span>{% endif %}
             </div>
             <div class="small text-muted">
-              Доставка: {{ o.delivery_type }}<br>
-              {{ o.np_city_name }}, {{ o.np_warehouse }}
+              {% if o.delivery_type == "nova_poshta" %}Нова Пошта: {{ o.np_city_name }}, {{ o.np_warehouse }}
+              {% else %}Самовивіз{% endif %}
             </div>
+            {% if o.comment %}<div class="small mt-1"><strong>Коментар:</strong> {{ o.comment }}</div>{% endif %}
           </div>
           <div class="text-end">
-            <div>Сума: {{ "%.2f"|format(o.total_amount) }}</div>
-            <div class="small text-muted">{{ o.created_at.strftime("%Y-%m-%d %H:%M") }}</div>
+            <div class="fw-semibold">{{ o.total_amount|int }} грн</div>
+            <div class="small text-muted">{{ o.created_at.strftime("%Y-%m-%d %H:%M") }} UTC</div>
           </div>
         </div>
         <ul class="mt-2">
-
           {% for item in o.items %}
             <li>
               {% if item.product_id %}
-                {{ item.product.name if item.product else "Товар видалено" }}{% if item.color %}, {{ item.color.color_name }}{% endif %} ({{ item.quantity }} шт × {{ item.unit_price }} грн)
-              {% elif item.composition_id %}
-                {{ item.composition.title if item.composition else "Композиція" }} ({{ item.quantity }} шт × {{ item.unit_price }} грн)
+                {{ item.product.name if item.product else "Товар видалено" }}{% if item.color %}, {{ item.color.color_name }}{% endif %}
+              {% else %}
+                {{ item.composition.title if item.composition else "Позицію видалено" }}
               {% endif %}
+              ({{ item.quantity }} шт × {{ item.unit_price }} грн)
             </li>
           {% endfor %}
         </ul>
-
-        <div class="mt-2 d-flex gap-2">
-          {% if o.status != "sent" %}
-            <form method="post" action="{{ url_for('admin.order_mark_sent', order_id=o.id) }}">
-              <button type="submit" class="btn btn-sm btn-primary">Відправити</button>
+        <div class="d-flex gap-2 flex-wrap">
+          {% if not o.phone_verified %}
+            <form method="post" action="{{ url_for('admin.order_confirm_phone', order_id=o.id) }}">
+              <button type="submit" class="btn btn-sm btn-outline-success">Номер підтверджено</button>
             </form>
           {% endif %}
-
+          {% if o.status != "sent" %}
+            <form method="post" action="{{ url_for('admin.order_mark_sent', order_id=o.id) }}">
+              <button type="submit" class="btn btn-sm btn-primary">Позначити відправленим</button>
+            </form>
+          {% endif %}
           <form method="post" action="{{ url_for('admin.order_delete', order_id=o.id) }}"
                 onsubmit="return confirm('Видалити замовлення #{{ o.order_number }}?');">
             <button type="submit" class="btn btn-sm btn-danger">Видалити</button>
@@ -57,7 +66,7 @@
         </div>
       </div>
     {% else %}
-      <p>Поки немає замовлень.</p>
+      <p>Замовлень немає.</p>
     {% endfor %}
   </div>
 </div>

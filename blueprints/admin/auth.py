@@ -1,11 +1,11 @@
 import time
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from flask import render_template, request, redirect, url_for, flash
 from flask_login import login_required, login_user, logout_user
 from werkzeug.security import check_password_hash
 from extensions import db
-from models import User
+from models import Order, User
 from . import bp
 
 MAX_ATTEMPTS = 5
@@ -22,7 +22,10 @@ def _recent_failures(email: str) -> list[float]:
 @bp.route("/")
 @login_required
 def admin_index():
-    return render_template("admin/index.html")
+    new_orders = db.session.scalar(
+        select(func.count(Order.id)).where(Order.status == "new")
+    )
+    return render_template("admin/index.html", new_orders=new_orders)
 
 
 @bp.route("/login", methods=["GET", "POST"])

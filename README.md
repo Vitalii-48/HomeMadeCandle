@@ -8,10 +8,13 @@ A Flask web application with a public storefront and an admin panel. It is a lea
 
 - Product catalog with photo slider, color options and ready-made compositions
 - Session-based cart without page reloads
-- Checkout with phone verification through a Telegram bot
+- Checkout that starts with the contact method: phone, Viber or Telegram
+- Phone verification through a Telegram bot, order summary before confirmation
 - Nova Poshta pickup point selection (demo data) or self-pickup
 - Telegram notification about every new order
-- Admin panel: products, photos, colors, compositions, orders
+- Admin panel: products, photos, colors, color palette and compositions
+- Order management: status filter, manual phone confirmation, new order counter
+- Login is locked for 15 minutes after 5 failed attempts
 - CSRF protection, server-side validation, custom error pages, logging
 
 ## Tech stack
@@ -52,7 +55,7 @@ The site runs at http://127.0.0.1:5000, the admin panel at `/admin`.
 |---|---|
 | Local | `flask --app app telegram-bot` (polling) in a second terminal |
 | Production | webhook: `flask --app app set-webhook https://your-site` |
-| Demo code | phone or Viber: enter the code shown on the page, the order is marked as unverified |
+| Demo code | phone or Viber: enter the code shown on the page. No SMS is sent, so the order stays unverified until the admin confirms it |
 
 Use separate bots for local development and production: one bot cannot use polling and a webhook at the same time.
 

@@ -94,7 +94,7 @@ class ProductImage(db.Model):
 class Order(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
-    # True only when the number came from Telegram
+    # True when confirmed by Telegram or manually by the admin
     phone_verified = db.Column(db.Boolean, nullable=False, default=False,
                                server_default=db.false())
     order_number = db.Column(db.String(20), unique=True, nullable=True, index=True)

@@ -7,7 +7,9 @@
   <ul>
     <li><a href="{{ url_for('admin.product_list') }}">Товари</a></li>
     <li><a href="{{ url_for('admin.composition_list') }}">Композиції</a></li>
-    <li><a href="{{ url_for('admin.order_list') }}">Замовлення</a></li>
+    <li><a href="{{ url_for('admin.order_list') }}">Замовлення</a>
+      {% if new_orders %}<a href="{{ url_for('admin.order_list', status='new') }}"
+        class="badge bg-danger text-decoration-none">нових: {{ new_orders }}</a>{% endif %}</li>
     <li><a href="{{ url_for('admin.palette_list') }}">Палітра кольорів</a></li>
   </ul>
 </div>
