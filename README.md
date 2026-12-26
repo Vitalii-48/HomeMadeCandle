@@ -1,175 +1,71 @@
-# HomeMadeCandle — Online Candle Shop
+# HomeMadeCandle — online candle shop
 
-A Flask web application: public storefront + admin panel.
-Bootstrap-responsive design, session-based cart, images stored in Supabase Storage, phone OTP verification, and Telegram notifications.
+A Flask web application with a public storefront and an admin panel. It is a learning project: there is no online payment.
 
----
-
-## Tech Stack
-
-- **Backend:** Python 3.12+, Flask 3, SQLAlchemy 2, Flask-Migrate (Alembic)
-- **Database:** PostgreSQL (via psycopg2)
-- **Images:** Supabase Storage + Pillow (200×200 previews)
-- **Authentication:** Flask-Login (admin panel)
-- **Delivery:** Nova Poshta API v2 (+ fake stub for development)
-- **Notifications:** Telegram Bot API
-
----
-
-## Project Structure
-
-```
-├── app.py                    # Application factory (create_app)
-├── config.py                 # Configuration from environment variables
-├── extensions.py             # db, migrate, login_manager
-├── models.py                 # ORM models (Product, Order, Composition …)
-├── requirements.txt
-├── Procfile                  # Gunicorn for Heroku/Render
-├── .env                      # Local variables (do not commit!)
-├── .gitignore
-│
-├── blueprints/
-│   ├── public/               # Home, catalog, product detail, FAQ
-│   ├── shop/                 # Cart, checkout, OTP, Nova Poshta
-│   └── admin/                # Login, products, orders, compositions, palette
-│
-├── services/
-│   ├── cart.py               # Session-based cart
-│   ├── images.py             # Supabase Storage: upload + preview
-│   ├── otp.py                # Phone OTP verification
-│   ├── telegram.py           # New order notifications
-│   └── nova_poshta/
-│       ├── init.py           # fake ↔ real switcher
-│       ├── fake.py           # Stub for local development
-│       └── real.py           # Real Nova Poshta API
-│
-├── templates/                # Jinja2 templates (Bootstrap 5)
-│   ├── base.html
-│   ├── partials/             # header, footer, color_picker, faq_items, product_card
-│   ├── public/               # index, catalog, product_detail, compositions, faq, privacy
-│   ├── shop/                 # cart, checkout, order_success
-│   └── admin/                # login, index, product_form, product_list,
-│                             # composition_form, composition_list, order_list, palette
-└── static/
-├── css/
-├── js/
-│   ├── admin/product_form.js
-│   └── public/product_detail.js
-└── img/
-```
-
----
-
-## Local Setup
-
-### 1. Clone and create environment
-
-```bash
-git clone <repo-url>
-cd HomeMadeCandle
-
-python -m venv .venv
-.venv\Scripts\activate       # Windows
-# or
-source .venv/bin/activate    # macOS / Linux
-
-pip install -r requirements.txt
-```
-
-### 2. Configure `.env`
-
-Create a `.env` file in the project root:
-
-```env
-HMC_SECRET_KEY=your-secret-key-here
-HMC_DATABASE_URL=postgresql://user:password@localhost:5432/homemadecandle
-
-SUPABASE_URL=https://xxxx.supabase.co
-SUPABASE_KEY=your-supabase-anon-key
-
-TELEGRAM_BOT_TOKEN=123456:ABC-your-token
-TELEGRAM_CHAT_ID=123456789
-
-# Optional (for production delivery via Nova Poshta)
-NOVA_POSHTA_API_KEY=your-np-api-key
-```
-
-### 3. Initialize the database
-
-```bash
-flask db init          # first time only — creates migrations/ folder
-flask db migrate -m "init"
-flask db upgrade
-```
-
-### 4. Create an admin user
-
-```bash
-flask shell
-```
-```python
-from extensions import db
-from models import User
-from werkzeug.security import generate_password_hash
-
-u = User(email="admin@example.com", password_hash=generate_password_hash("your-password"))
-db.session.add(u)
-db.session.commit()
-```
-
-### 5. Run
-
-```bash
-flask run
-```
-
-Site: http://localhost:5000  
-Admin panel: http://localhost:5000/admin
-
----
+**Live demo:** https://homemadecandle.onrender.com (free hosting, the first request may take about a minute)
 
 ## Features
 
-- Product catalog with photo slider and color selection
-- Auto-generated 200×200 image previews via Pillow
-- Cart with quantity editing (no page reload)
-- Checkout with phone OTP verification
-- Delivery options: Nova Poshta (city + branch) or pickup
-- Telegram notification to admin on new order
-- Admin panel: full CRUD for products, colors, photos, compositions, orders
-- Global color palette (automatically copied to new products)
-- Drag & drop photo sorting for products
+- Product catalog with photo slider, color options and ready-made compositions
+- Session-based cart without page reloads
+- Checkout with phone verification through a Telegram bot
+- Nova Poshta pickup point selection (demo data) or self-pickup
+- Telegram notification about every new order
+- Admin panel: products, photos, colors, compositions, orders
+- CSRF protection, server-side validation, custom error pages, logging
 
----
+## Tech stack
 
-## Switching to Real Nova Poshta API
+Python 3.12+, Flask 3, SQLAlchemy 2, Alembic, PostgreSQL, Supabase Storage, Pillow, Bootstrap 5, pytest, Gunicorn, Render.
 
-In `services/nova_poshta/__init__.py`:
-```python
-# replace:
-from .fake import search_cities, get_warehouses
-# with:
-from .real import search_cities, get_warehouses
+## Project structure
+
 ```
-And add `NOVA_POSHTA_API_KEY` to your `.env`.
-
----
-
-## Dynamic Year in Footer
-
-In `app.py` (`_register_jinja_globals`) add:
-```python
-from datetime import datetime
-app.jinja_env.globals["now"] = datetime.now
+app.py               application factory and CLI commands
+blueprints/          public, shop and admin routes
+services/            business logic: cart, orders, images, Telegram, SMS, Nova Poshta
+models.py            database models
+migrations/          Alembic migrations
+templates/, static/  frontend
+tests/               automated tests
 ```
-Then in `footer.html` use `{{ now().year }}` instead of a hardcoded year.
 
----
+QA documents: [TESTING.md](TESTING.md), [MANUAL_TEST_CHECKLIST.md](MANUAL_TEST_CHECKLIST.md).
 
-## Notes
+## Local setup
 
-- Run migrations after every `models.py` change: `flask db migrate -m "description"` → `flask db upgrade`
-- When using `joinedload` on collections, always call `.unique().all()` (SQLAlchemy 2.x requirement)
-- Never import `app` in `models.py` — only import `db` from `extensions.py` (avoids circular imports)
-- Images are stored in Supabase Storage (bucket `images_candles`)
-- Never commit `.env` to git
+```bash
+git clone https://github.com/Vitalii-48/HomeMadeCandle.git
+cd HomeMadeCandle
+python -m venv .venv
+.venv\Scripts\activate        # Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env          # then fill in the values
+flask --app app db upgrade
+flask --app app create-admin
+flask --app app run --debug
+```
+
+The site runs at http://127.0.0.1:5000, the admin panel at `/admin`.
+
+## Phone verification
+
+| Mode | How it works |
+|---|---|
+| Local | `flask --app app telegram-bot` (polling) in a second terminal |
+| Production | webhook: `flask --app app set-webhook https://your-site` |
+| Demo code | `OTP_DEMO=1`: simulated SMS sent to the owner's Telegram, not real verification |
+
+Use separate bots for local development and production: one bot cannot use polling and a webhook at the same time.
+
+## Deploy (Render)
+
+- Build command: `pip install -r requirements.txt && flask --app app db upgrade`
+- Start command: `gunicorn --bind 0.0.0.0:$PORT "app:create_app()"`
+- Environment variables: see `.env.example`
+
+## Tests
+
+```bash
+python -m pytest
+```
