@@ -113,7 +113,7 @@ class ProductImage(db.Model):
     Зображення товару.
 
     Зберігає ім'я файлу оригіналу та прев'ю (200×200).
-    Фізичні файли лежать у UPLOAD_FOLDER.
+    Фізичні файли лежать у Supabase Storage.
     """
 
     id = db.Column(db.Integer, primary_key=True)
@@ -192,7 +192,6 @@ class Composition(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(120), nullable=False)
     description = db.Column(db.Text)
-    image = db.Column(db.String(255))               # Головне фото (filename) — застаріле поле, замінене images
     price = db.Column(db.Integer, default=0)
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
@@ -204,6 +203,11 @@ class Composition(db.Model):
         cascade="all, delete-orphan",
         lazy="select",
     )
+
+    @property
+    def image(self) -> str | None:
+        """Ім'я файлу головного фото (для шаблонів)."""
+        return self.images[0].filename if self.images else None
 
     def __repr__(self):
         return f"<Composition id={self.id} title={self.title!r}>"
@@ -268,22 +272,6 @@ class ColorPalette(db.Model):
             "price_modifier": self.price_modifier,
         }
 
-
-class TelegramUser(db.Model):
-    """
-    Прив'язка номера телефону покупця до Telegram chat_id.
-
-    Використовується для надсилання сповіщень про статус замовлення
-    безпосередньо в Telegram покупця.
-    """
-
-    id = db.Column(db.Integer, primary_key=True)
-    phone = db.Column(db.String(20), unique=True, nullable=False)       # Телефон у форматі +380...
-    chat_id = db.Column(db.BigInteger, unique=True, nullable=False)     # Telegram chat_id
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
-
-    def __repr__(self):
-        return f"<TelegramUser id={self.id} phone={self.phone!r}>"
 
 class PhoneVerification(db.Model):
     """Одноразовий запит на підтвердження номера через Telegram-бота."""

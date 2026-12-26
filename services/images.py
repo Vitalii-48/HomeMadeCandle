@@ -7,7 +7,6 @@ import uuid
 from io import BytesIO
 
 from PIL import Image
-from flask import current_app
 from supabase import create_client
 
 ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png", "gif", "webp"}

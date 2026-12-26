@@ -30,7 +30,6 @@ def composition_new():
         comp = Composition(
             title=request.form["title"],
             description=request.form.get("description"),
-            image=None,
             is_active=bool(request.form.get("is_active")),
             price=int(request.form.get("price", 0))
         )
@@ -46,7 +45,6 @@ def composition_new():
                     filename=filename,
                     preview_filename=preview
                 ))
-                comp.image = filename
             except Exception as e:
                 flash(f"Помилка завантаження: {e}")
 
@@ -82,7 +80,6 @@ def composition_edit(comp_id):
                     filename=filename,
                     preview_filename=preview
                 ))
-                comp.image = filename
             except Exception as e:
                 flash(f"Помилка завантаження: {e}")
 

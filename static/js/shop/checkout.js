@@ -162,7 +162,6 @@ document.addEventListener('DOMContentLoaded', () => {
           e.preventDefault();
           // Заповнюємо видиме поле і приховані inputs для форми
           document.getElementById('np-city-input').value = city.name;
-          document.getElementById('np-city-ref').value   = city.ref;
           document.getElementById('np-city-name').value  = city.name;
           box.style.display = 'none';
           loadWarehouses(city.ref);

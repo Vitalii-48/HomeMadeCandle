@@ -7,7 +7,7 @@ import requests
 from flask import current_app
 
 from extensions import db
-from models import PhoneVerification, TelegramUser
+from models import PhoneVerification
 
 LIFETIME = timedelta(minutes=10)
 
@@ -75,10 +75,6 @@ def handle_update(update: dict) -> None:
             _reply(chat_id, "Запит застарів. Почніть спочатку на сайті.")
             return
         item.phone = "+" + contact["phone_number"].lstrip("+")
-        TelegramUser.query.filter(
-            (TelegramUser.chat_id == chat_id) | (TelegramUser.phone == item.phone)
-        ).delete()
-        db.session.add(TelegramUser(phone=item.phone, chat_id=chat_id))
         db.session.commit()
         _reply(chat_id, "✅ Номер підтверджено. Поверніться на сайт.",
                {"remove_keyboard": True})

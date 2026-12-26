@@ -237,7 +237,6 @@ def check_verification():
     phone = data.get("phone", "")
     code  = data.get("code", "")
     if verify_otp(phone, code):
-        session["phone_verified"] = phone
         return jsonify({"ok": True})
     return jsonify({"ok": False, "error": "Невірний або прострочений код"})
 
