@@ -9,13 +9,11 @@ depends_on = None
 
 
 def upgrade():
-    # composition.image було головним джерелом: прибираємо застарілі рядки фото
     op.execute("""
         DELETE FROM composition_image WHERE EXISTS (
             SELECT 1 FROM composition c WHERE c.id = composition_image.composition_id
             AND c.image IS NOT NULL AND c.image <> composition_image.filename)
     """)
-    # ...і додаємо рядок, якщо фото записане лише в composition.image
     op.execute("""
         INSERT INTO composition_image (composition_id, filename, preview_filename, sort_order)
         SELECT c.id, c.image, 'preview_' || c.image, 0 FROM composition c

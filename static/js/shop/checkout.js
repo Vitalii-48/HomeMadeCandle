@@ -1,15 +1,7 @@
-// static/js/shop/checkout.js
-// JS для сторінки оформлення замовлення (templates/shop/checkout.html)
-// URL для API передаються через data-атрибути #api-urls у шаблоні
-
 document.addEventListener('DOMContentLoaded', () => {
 
-  // Зчитуємо всі API URL з одного прихованого div у шаблоні
   const apiUrls = document.getElementById('api-urls').dataset;
 
-  // ─────────────────────────────────────────────
-  // СПОСІБ ЗВ'ЯЗКУ: показуємо лише потрібні поля
-  // ─────────────────────────────────────────────
   const method    = document.getElementById('contact-method');
   const phoneInput = document.getElementById('phone');
   const codeInput = document.getElementById('code-input');
@@ -21,7 +13,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const show = (id, visible) => document.getElementById(id).classList.toggle('d-none', !visible);
   const usesBot = () => method.value === 'telegram' && method.dataset.telegram === 'bot';
 
-  // Скидаємо попереднє підтвердження
   function reset() {
     clearInterval(timer);
     submitBtn.disabled = true;
@@ -54,7 +45,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return res.json();
   }
 
-  // ДЕМО-КОД
   document.getElementById('send-code-btn').addEventListener('click', async () => {
     const data = await post(apiUrls.sendUrl, { phone: phoneInput.value.trim() });
     if (data.ok) {
@@ -78,7 +68,6 @@ document.addEventListener('DOMContentLoaded', () => {
     submitBtn.disabled = !data.ok;
   });
 
-  // TELEGRAM: чекаємо, поки клієнт поділиться контактом у боті
   tgButton.addEventListener('click', async () => {
     tgButton.disabled = true;
     const { url } = await post('/verify/telegram/start', {});
@@ -102,7 +91,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3000);
   });
 
-  // Перевірка до відправки, щоб не втратити заповнену форму
   document.getElementById('submit-btn').form.addEventListener('submit', e => {
     const isNp = document.querySelector('input[name="delivery_type"]:checked').value === 'nova_poshta';
     if (isNp && (!document.getElementById('np-city-name').value
@@ -112,10 +100,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // ─────────────────────────────────────────────
-  // ПЕРЕМИКАННЯ СПОСОБУ ДОСТАВКИ
-  // Показуємо/ховаємо поля Нової Пошти залежно від вибору
-  // ─────────────────────────────────────────────
   document.querySelectorAll('input[name="delivery_type"]').forEach(radio => {
     radio.addEventListener('change', () => {
       document.getElementById('np-section').style.display =
@@ -123,14 +107,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // ─────────────────────────────────────────────
-  // ПОШУК МІСТ НОВОЇ ПОШТИ (з debounce 300ms)
-  // Мінімум 2 символи для запиту
-  // ─────────────────────────────────────────────
   let cityTimeout;
   document.getElementById('np-city-input').addEventListener('input', function () {
     clearTimeout(cityTimeout);
-    // Текст міста змінили — старий вибір більше не дійсний
     document.getElementById('np-city-name').value = '';
     const warehouseSelect = document.getElementById('np-warehouse');
     warehouseSelect.innerHTML = '<option value="">Спочатку оберіть місто</option>';
@@ -160,7 +139,6 @@ document.addEventListener('DOMContentLoaded', () => {
         item.href        = '#';
         item.addEventListener('click', e => {
           e.preventDefault();
-          // Заповнюємо видиме поле і приховані inputs для форми
           document.getElementById('np-city-input').value = city.name;
           document.getElementById('np-city-name').value  = city.name;
           box.style.display = 'none';
@@ -172,9 +150,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 300);
   });
 
-  // ─────────────────────────────────────────────
-  // ЗАВАНТАЖЕННЯ ВІДДІЛЕНЬ ПІСЛЯ ВИБОРУ МІСТА
-  // ─────────────────────────────────────────────
   async function loadWarehouses(cityRef) {
     const res        = await fetch(`${apiUrls.warehousesUrl}?city_ref=${cityRef}`);
     const warehouses = await res.json();
@@ -188,7 +163,6 @@ document.addEventListener('DOMContentLoaded', () => {
     showWarehouses(warehouses, '');
   }
 
-  // Список з групами «Відділення» і «Поштомати», відфільтрований пошуком
   function showWarehouses(warehouses, query) {
     const select = document.getElementById('np-warehouse');
     const text   = query.trim().toLowerCase();
@@ -203,7 +177,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!items.length) return;
       const group = document.createElement('optgroup');
       group.label = label;
-      // у замовленні потрібна назва, а не код
       items.forEach(w => group.appendChild(new Option(w.name, w.name)));
       select.appendChild(group);
     });

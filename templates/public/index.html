@@ -1,16 +1,12 @@
-<!-- templates/public/index.html -->
 {% extends "base.html" %}
 {% block content %}
 
-<!-- ===== HERO СЕКЦІЯ ===== -->
-<!-- Повноширинне зображення з текстом поверх (position: absolute) -->
 <section class="position-relative text-center hero my-5">
   <div class="container-hero position-relative p-5">
     <img src="{{ url_for('static', filename='img/hero-candle.png') }}"
          alt="Shaped Candle"
          class="img-fluid w-100 rounded shadow">
 
-    <!-- Текст та CTA-кнопка поверх фото -->
     <div class="position-absolute top-50 start-50 translate-middle text-white w-100 px-2">
       <h1 class="fw-bold" style="font-size: clamp(1.2rem, 6vw, 3.5rem);">Shaped Candle</h1>
       <p class="mb-2 mb-md-4" style="font-size: clamp(0.75rem, 3vw, 1.25rem);">Нова колекція формових свічок</p>
@@ -22,8 +18,6 @@
   </div>
 </section>
 
-
-<!-- ===== СЕКЦІЯ: ПРО СВІЧКИ + КАРУСЕЛЬ ТОВАРІВ ===== -->
 <section class="container my-5">
   <div class="mb-4">
     <h2 class="display-5">Формові свічки — тепло і стиль</h2>
@@ -41,8 +35,6 @@
       ✨ Обирай форму, комбінуй кольори та створюй власні композиції — подаруй тепло й атмосферу близьким.
     </p>
 
-    <!-- ===== КАРУСЕЛЬ ТОВАРІВ ===== -->
-    <!-- Групуємо товари по 3 на слайд. fill_with=products[-1] заповнює неповний останній слайд -->
     {% if products %}
     <div id="candlesCarousel" class="carousel slide mb-4 mx-auto" data-bs-ride="carousel">
       <div class="carousel-inner">
@@ -53,7 +45,6 @@
                 <div class="col-4">
                   <div class="card h-100 shadow-sm">
                     {% if c.images %}
-                    <!-- Прев'ю зображення товару (preview або повне) -->
                     <img src="{{ get_image_url(c.images[0].preview_filename or c.images[0].filename) }}"
                          class="card-img-top img-fluid"
                          alt="{{ c.name }}"
@@ -70,7 +61,6 @@
         {% endfor %}
       </div>
 
-      <!-- Стрілки навігації — показуємо лише якщо товарів більше 3 -->
       {% if products|length > 3 %}
       <button class="carousel-control-prev" type="button" data-bs-target="#candlesCarousel" data-bs-slide="prev">
         <span class="carousel-control-prev-icon"></span>
@@ -88,8 +78,6 @@
   </div>
 </section>
 
-
-<!-- ===== СЕКЦІЯ: КОМПОЗИЦІЇ ===== -->
 <section class="container position-relative text-center my-5">
   <h2 class="display-5 mb-3">Композиції</h2>
   <p>
@@ -107,8 +95,6 @@
     ✨ Створи власну композицію зі свічок — подаруй гармонію та атмосферу близьким.
   </p>
 
-  <!-- ===== КАРУСЕЛЬ КОМПОЗИЦІЙ ===== -->
-  <!-- Auto-play кожні 3 сек, пауза при hover -->
   {% if compositions %}
   <div id="compositionsCarousel"
        class="carousel slide"
@@ -133,7 +119,6 @@
       {% endfor %}
     </div>
 
-    <!-- Стрілки навігації — показуємо лише якщо композицій більше 1 -->
     {% if compositions|length > 1 %}
     <button class="carousel-control-prev" type="button" data-bs-target="#compositionsCarousel" data-bs-slide="prev">
       <span class="carousel-control-prev-icon"></span>
@@ -152,9 +137,6 @@
   {% endif %}
 </section>
 
-
-<!-- ===== СЕКЦІЯ: ЧАСТІ ПИТАННЯ (превью) ===== -->
-<!-- faq_limit=3 — показуємо лише 3 питання; повний список на /faq -->
 <section class="container my-5">
   <h2 class="display-5 mb-4 text-center">Часті питання</h2>
   {% with faq_limit = 3 %}
@@ -167,13 +149,10 @@
   </div>
 </section>
 
-
-<!-- ===== ФУТЕР ===== -->
 <footer id="footer" class="bg-light text-dark py-5">
   <div class="container">
     <div class="row">
 
-      <!-- Лого та короткий опис -->
       <div class="col-lg-3 col-sm-6 mb-4">
         <img src="{{ url_for('static', filename='img/logo.png') }}"
              alt="Logo"
@@ -181,7 +160,6 @@
         <p>Handmade candles with love</p>
       </div>
 
-      <!-- Швидкі посилання -->
       <div class="col-lg-3 col-sm-6 mb-4">
         <h5 class="fw-bold mb-3">Швидкі посилання</h5>
         <ul class="list-unstyled">
@@ -192,7 +170,6 @@
         </ul>
       </div>
 
-      <!-- Способи доставки -->
       <div class="col-lg-3 col-sm-6 mb-4">
         <h5 class="fw-bold mb-3">Доставка</h5>
         <ul class="list-unstyled">

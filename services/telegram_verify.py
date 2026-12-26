@@ -1,4 +1,3 @@
-"""Підтвердження телефону: сайт створює token, бот отримує контакт клієнта."""
 import secrets
 import time
 from datetime import datetime, timedelta, timezone
@@ -65,7 +64,7 @@ def handle_update(update: dict) -> None:
             {"keyboard": [[button]], "resize_keyboard": True, "one_time_keyboard": True},
         )
     elif contact:
-        # чужий пересланий контакт не приймаємо
+        # Reject forwarded contacts of other people
         if contact.get("user_id") != message.get("from", {}).get("id"):
             _reply(chat_id, "Надішліть власний контакт кнопкою нижче.")
             return
@@ -81,7 +80,6 @@ def handle_update(update: dict) -> None:
 
 
 def run_polling() -> None:
-    """Опитує Telegram, поки не натиснуто Ctrl+C."""
     offset = 0
     while True:
         try:
@@ -89,7 +87,7 @@ def run_polling() -> None:
                 offset = update["update_id"] + 1
                 handle_update(update)
         except requests.RequestException as error:
-            # текст помилки не друкуємо: в URL є токен бота
+            # The error text is not printed: its URL contains the bot token
             print("Помилка Telegram:", type(error).__name__)
             time.sleep(5)
         finally:
@@ -97,7 +95,6 @@ def run_polling() -> None:
 
 
 def set_webhook(site_url: str) -> None:
-    """Каже Telegram надсилати повідомлення бота на сайт."""
     _call(
         "setWebhook",
         url=f"{site_url.rstrip('/')}/telegram/webhook",
@@ -107,5 +104,4 @@ def set_webhook(site_url: str) -> None:
 
 
 def delete_webhook() -> None:
-    """Вимикає webhook, щоб знову працював локальний polling."""
     _call("deleteWebhook")

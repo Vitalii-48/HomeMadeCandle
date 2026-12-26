@@ -1,5 +1,3 @@
-# services/photos.py
-# Зв'язок завантажених фото з товарами та композиціями (commit робить маршрут)
 from sqlalchemy import func, select
 
 from extensions import db
@@ -8,7 +6,6 @@ from services.images import delete_images, save_image
 
 
 def add_product_photos(product_id: int, files: list) -> tuple[int, list[str]]:
-    """Додає фото в кінець галереї. Повертає кількість збережених і помилки."""
     last = db.session.scalar(
         select(func.max(ProductImage.sort_order))
         .where(ProductImage.product_id == product_id)
@@ -32,16 +29,14 @@ def add_product_photos(product_id: int, files: list) -> tuple[int, list[str]]:
 
 
 def delete_composition_photos(composition: Composition) -> None:
-    """Видаляє файли фото композиції зі сховища."""
     delete_images([n for i in composition.images for n in (i.filename, i.preview_filename)])
 
 
 def replace_composition_photo(composition: Composition, file) -> str | None:
-    """Замінює фото композиції. Повертає текст помилки або None."""
     if not file or not file.filename:
         return None
     try:
-        # спочатку зберігаємо нове фото, і лише потім видаляємо старі
+        # Save the new photo first, delete the old ones only afterwards
         filename, preview = save_image(file)
         delete_composition_photos(composition)
     except Exception as error:

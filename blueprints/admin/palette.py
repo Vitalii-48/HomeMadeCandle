@@ -1,4 +1,3 @@
-# blueprints/admin/palette.py
 from sqlalchemy import select, update
 from flask import render_template, request, redirect, url_for
 from flask_login import login_required
@@ -7,9 +6,6 @@ from models import ColorPalette
 from . import bp
 
 
-# ─────────────────────────────────────────────
-# Палітра кольорів — список
-# ─────────────────────────────────────────────
 @bp.route("/palette")
 @login_required
 def palette_list():
@@ -19,15 +15,11 @@ def palette_list():
     return render_template("admin/palette.html", palette=palette)
 
 
-# ─────────────────────────────────────────────
-# Палітра кольорів — додавання
-# ─────────────────────────────────────────────
 @bp.route("/palette/add", methods=["POST"])
 @login_required
 def palette_add():
     is_default = "is_default" in request.form
     if is_default:
-        # Скидаємо попередній дефолтний колір перед встановленням нового
         db.session.execute(
             update(ColorPalette).values(is_default=False)
         )
@@ -43,9 +35,6 @@ def palette_add():
     return redirect(url_for("admin.palette_list"))
 
 
-# ─────────────────────────────────────────────
-# Палітра кольорів — видалення
-# ─────────────────────────────────────────────
 @bp.route("/palette/<int:color_id>/delete", methods=["POST"])
 @login_required
 def palette_delete(color_id):

@@ -1,10 +1,4 @@
-# services/telegram.py
-# Відправка повідомлень у Telegram-бот про нові замовлення.
-#
-# Налаштування (у .env або config.py):
-#   TELEGRAM_BOT_TOKEN  — токен бота від @BotFather
-#   TELEGRAM_CHAT_ID    — chat_id адміна або групи (можна отримати через @userinfobot)
-
+# User input is escaped because messages use HTML parse mode
 from html import escape
 
 import requests
@@ -12,12 +6,6 @@ from flask import current_app
 
 
 def send_order_notification(order) -> None:
-    """
-    Відправляє повідомлення про нове замовлення у Telegram.
-    Якщо токен або chat_id не налаштовані — мовчки пропускає.
-    Якщо відправка не вдалась — логує помилку, але не кидає виняток,
-    щоб не зламати оформлення замовлення.
-    """
     token   = current_app.config.get("TELEGRAM_BOT_TOKEN")
     chat_id = current_app.config.get("TELEGRAM_CHAT_ID")
 
@@ -33,7 +21,7 @@ def send_order_notification(order) -> None:
             json={
                 "chat_id":    chat_id,
                 "text":       text,
-                "parse_mode": "HTML",  # дозволяє <b>, <i>, <code> у тексті
+                "parse_mode": "HTML",
             },
             timeout=5,
         )
@@ -46,19 +34,15 @@ def send_order_notification(order) -> None:
 
 
 def _build_message(order) -> str:
-    """Формує текст повідомлення з деталями замовлення."""
 
-    # ── Спосіб доставки ──
     if order.delivery_type == "nova_poshta":
         delivery = f"Нова Пошта\n  Місто: {escape(order.np_city_name or '—')}\n  Відділення: {escape(order.np_warehouse or '—')}"
     else:
         delivery = "Самовивіз"
 
-    # ── Спосіб зв'язку ──
     contact_labels = {"phone": "Телефон", "viber": "Viber", "telegram": "Telegram"}
     contact = contact_labels.get(order.contact_method, order.contact_method)
 
-    # ── Позиції замовлення ──
     lines = []
     for item in order.items:
         if item.product:
@@ -73,7 +57,6 @@ def _build_message(order) -> str:
 
     items_text = "\n".join(lines) if lines else "  (порожнє)"
 
-    # ── Коментар ──
     comment_text = f"\n💬 <b>Коментар:</b> {escape(order.comment)}" if order.comment else ""
 
     return (

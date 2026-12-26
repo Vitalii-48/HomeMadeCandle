@@ -1,9 +1,6 @@
-<!-- templates/partials/product_card.html -->
-
 <div class="col-12 col-md-6 col-lg-4 mb-4">
   <div class="card h-100 shadow-sm">
 
-    {# Обкладинка товару (перше зображення або порожньо) #}
     {% set cover = product.images[0] if product.images else None %}
     {% if cover %}
       <img src="{{ get_image_url(cover.preview_filename or cover.filename) }}"
@@ -25,10 +22,8 @@
         {{ (product.description or "")[:100] }}{% if product.description and product.description|length > 100 %}...{% endif %}
       </p>
 
-      {# Базова ціна (оновлюється JS при виборі кольору) #}
       <div class="mb-2 pt-2 border-top price-display">Ціна від: {{ product.price|int }} грн.</div>
 
-      {# colors вже визначено вище, передаємо у color_picker #}
       {% include "partials/color_picker.html" %}
 
       <div class="d-flex justify-content-between align-items-center mt-3">

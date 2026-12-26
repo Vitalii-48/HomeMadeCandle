@@ -1,5 +1,3 @@
-// static/js/public/product_detail.js
-
 document.addEventListener('DOMContentLoaded', () => {
 
   const productData = document.getElementById('product-data');
@@ -11,13 +9,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const priceEl  = document.getElementById('price-display');
   const colorInputs = document.querySelectorAll(`input[name="color-${productId}"]`);
 
-  // Керування кількістю
   document.getElementById('qty-minus').onclick = () =>
     qty.value = Math.max(1, parseInt(qty.value) - 1);
   document.getElementById('qty-plus').onclick  = () =>
     qty.value = parseInt(qty.value) + 1;
 
-  // Оновлення ціни при зміні кольору
   function updatePrice() {
     const selected = document.querySelector(`input[name="color-${productId}"]:checked`);
     if (!selected) return;
@@ -31,7 +27,6 @@ document.addEventListener('DOMContentLoaded', () => {
   colorInputs.forEach(el => el.addEventListener('change', updatePrice));
   updatePrice();
 
-  // Додавання до кошика
   document.getElementById('add-to-cart').onclick = async () => {
     const selected = document.querySelector(`input[name="color-${productId}"]:checked`);
     const colorId  = selected ? parseInt(selected.value) : null;
@@ -48,15 +43,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const data = await res.json();
 
     if (data.ok) {
-      // Оновлюємо всі бейджі лічильника (мобільний і десктопний)
       if (data.cart_count !== undefined) {
         updateCartBadges(data.cart_count);
       }
 
-      // Видаляємо старі toast
       document.querySelectorAll(".toast-cart").forEach(t => t.remove());
 
-      // Toast повідомлення
       const toast = document.createElement("div");
       toast.className = "toast-cart toast align-items-center text-bg-success border-0 show position-fixed bottom-0 end-0 m-3";
       toast.style.zIndex = "9999";

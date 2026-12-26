@@ -1,4 +1,3 @@
-/* static/css/main.css */
 body {
   font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
 }
@@ -7,7 +6,6 @@ body {
   object-fit: cover;
 }
 
-/* Базовий вигляд квадратика кольору */
 .swatch-circle {
   display: block;
   width: 20px;
@@ -17,14 +15,12 @@ body {
   transition: all 0.2s ease;
 }
 
-/* Стан при виборі (Checked) */
 .btn-check:checked + .color-swatch .swatch-circle {
   border-color: #6c757d !important;
   box-shadow: inset 0 0 0 2px white;
-  transform: scale(1.1); /* Додав легке збільшення для кращого відгуку */
+  transform: scale(1.1);
 }
 
-/* Ефект при наведенні */
 .color-swatch:hover {
   cursor: pointer;
 }
@@ -33,7 +29,6 @@ body {
   opacity: 0.8;
 }
 
-/* Стиль тексту назви кольору при виборі */
 .btn-check:checked + .color-swatch small {
   color: #212529 !important;
   font-weight: 600;

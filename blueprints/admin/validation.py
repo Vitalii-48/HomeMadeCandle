@@ -1,4 +1,3 @@
-"""Перевірка даних форм адмінки до того, як вони потраплять у маршрут."""
 import re
 
 from flask import flash, redirect, request, url_for
@@ -21,7 +20,7 @@ def find_error(form, endpoint: str, product_id: int | None) -> str | None:
     for field, value in form.items():
         if field in NUMBER_FIELDS and not _is_integer(value):
             return f"{NUMBER_FIELDS[field]}: введіть ціле невід'ємне число"
-        # надбавка за колір може бути від'ємною
+        # Color modifiers may be negative
         if field.startswith(("color_modifier_", "price_modifier")) and not _is_integer(value, True):
             return "Надбавка за колір має бути цілим числом"
 

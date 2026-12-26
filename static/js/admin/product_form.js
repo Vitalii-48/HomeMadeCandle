@@ -1,16 +1,10 @@
-// static/js/admin/product_form.js
-// Весь JS для сторінки створення/редагування товару (admin/product_form.html)
-// URL для API передаються через data-атрибути div#admin-config у шаблоні
-
 document.addEventListener("DOMContentLoaded", () => {
 
-  // ===== CONFIG: читаємо URL з data-атрибутів =====
   const config       = document.getElementById('admin-config').dataset;
   const colorDelBase = config.colorDeleteUrl.replace('/0/delete', '/');
   const imageDelBase = config.imageDeleteUrl.replace('/0/delete', '/');
   const reorderUrl   = config.imagesReorderUrl;
 
-  // ===== ПОЗНАЧЕННЯ ФОРМИ ЯК ЗМІНЕНОЇ =====
   function markDirty() {
     const saveBtn = document.getElementById("save-btn");
     if (!saveBtn) return;
@@ -19,14 +13,12 @@ document.addEventListener("DOMContentLoaded", () => {
     saveBtn.classList.add("btn-success");
   }
 
-  // Слухаємо зміни у формі
   const form = document.querySelector("form");
   if (form) {
     form.addEventListener("input", markDirty);
     form.addEventListener("change", markDirty);
   }
 
-  // ===== ДОДАВАННЯ РЯДКА КОЛЬОРУ =====
   window.addColorRow = function () {
     const container = document.getElementById("color-fields");
     const index     = container.querySelectorAll('.color-row').length;
@@ -56,7 +48,6 @@ document.addEventListener("DOMContentLoaded", () => {
     markDirty();
   };
 
-  // ===== ВИДАЛЕННЯ КОЛЬОРУ АБО ФОТО ЧЕРЕЗ API =====
   window.apiDelete = async function (type, id, btn) {
     if (!confirm('Видалити цей елемент?')) return;
     const url = type === 'color'
@@ -70,13 +61,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
-  // ===== DRAG & DROP ЗАВАНТАЖЕННЯ ФОТО =====
   const dropZone    = document.getElementById('drop-zone');
   const fileInput   = document.getElementById('file-input');
   const newPreviews = document.getElementById('new-previews');
 
   if (dropZone && fileInput) {
-    // Підсвічування при перетягуванні
     dropZone.addEventListener('dragover', (e) => {
       e.preventDefault();
       dropZone.style.background   = '#f0f4ff';
@@ -86,7 +75,6 @@ document.addEventListener("DOMContentLoaded", () => {
       dropZone.style.background  = '';
       dropZone.style.borderColor = '#adb5bd';
     });
-    // Скидання файлів
     dropZone.addEventListener('drop', (e) => {
       e.preventDefault();
       dropZone.style.background  = '';
@@ -96,11 +84,9 @@ document.addEventListener("DOMContentLoaded", () => {
       fileInput.files = dt.files;
       showPreviews(fileInput.files);
     });
-    // Вибір через діалог
     fileInput.addEventListener('change', () => showPreviews(fileInput.files));
   }
 
-  // Показує прев'ю вибраних фото перед збереженням
   function showPreviews(files) {
     newPreviews.innerHTML = '';
     if (!files.length) return;
@@ -124,7 +110,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // ===== СОРТУВАННЯ ІСНУЮЧИХ ФОТО DRAG & DROP =====
   const sortable = document.getElementById('image-sortable');
   let dragItem   = null;
 
@@ -155,7 +140,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Оновлює бейдж "Головне" після зміни порядку
   function updateMainBadge() {
     sortable.querySelectorAll('.image-row').forEach((row, i) => {
       const wrap  = row.querySelector('.position-relative');
@@ -172,7 +156,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Відправляє новий порядок фото на сервер
   async function updateSortOrder() {
     const ids = [...sortable.querySelectorAll('.image-row')].map(r => r.dataset.id);
     await fetch(reorderUrl, {
@@ -182,4 +165,4 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-}); // DOMContentLoaded
+});

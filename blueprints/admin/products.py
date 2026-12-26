@@ -1,4 +1,3 @@
-# blueprints/admin/products.py
 from sqlalchemy import select, update
 from flask import render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required
@@ -9,9 +8,6 @@ from services.photos import add_product_photos
 from . import bp
 
 
-# ─────────────────────────────────────────────
-# Список товарів
-# ─────────────────────────────────────────────
 @bp.route("/products")
 @login_required
 def product_list():
@@ -21,9 +17,6 @@ def product_list():
     return render_template("admin/product_list.html", products=products)
 
 
-# ─────────────────────────────────────────────
-# Створення / редагування товару
-# ─────────────────────────────────────────────
 @bp.route("/products/edit", methods=["GET", "POST"])
 @bp.route("/products/edit/<int:product_id>", methods=["GET", "POST"])
 @login_required
@@ -36,7 +29,6 @@ def product_edit(product_id=None):
             product = Product()
             db.session.add(product)
 
-        # Основні поля товару
         product.sku         = request.form.get("sku")
         product.name        = request.form.get("name")
         product.description = request.form.get("description")
@@ -49,9 +41,8 @@ def product_edit(product_id=None):
         product.price       = int(request.form.get("price")   or 0)
         product.is_active   = "is_active" in request.form
 
-        db.session.flush()  # Отримуємо product.id до commit
+        db.session.flush()
 
-        # Оновлення кольорів товару
         color_ids   = request.form.getlist("color_id[]")
         color_names = request.form.getlist("color_name[]")
         color_hexes = request.form.getlist("color_hex[]")
@@ -76,7 +67,6 @@ def product_edit(product_id=None):
                     color.color_hex      = hex_
                     color.price_modifier = modifier
 
-        # Копіюємо палітру як дефолтні кольори тільки для нового товару без кольорів
         if is_new and not color_ids:
             palette = db.session.scalars(
                 select(ColorPalette).order_by(
@@ -92,7 +82,6 @@ def product_edit(product_id=None):
                     price_modifier=p.price_modifier,
                 ))
 
-        # Збереження завантажених зображень
         _, errors = add_product_photos(product.id, request.files.getlist("images[]"))
         for error in errors:
             flash(error)
@@ -101,7 +90,6 @@ def product_edit(product_id=None):
         flash("Дані збережено!")
         return redirect(url_for("admin.product_edit", product_id=product.id))
 
-    # GET: підготовка даних для форми
     if product:
         colors = db.session.scalars(
             select(Color)
@@ -110,7 +98,6 @@ def product_edit(product_id=None):
         ).all()
         suggested_sku = product.sku
     else:
-        # Для нового товару показуємо палітру як дефолтні кольори
         palette = db.session.scalars(
             select(ColorPalette).order_by(
                 ColorPalette.is_default.desc(), ColorPalette.sort_order
@@ -134,9 +121,6 @@ def product_edit(product_id=None):
     )
 
 
-# ─────────────────────────────────────────────
-# Додавання зображень до існуючого товару
-# ─────────────────────────────────────────────
 @bp.route("/products/<int:product_id>/images/add", methods=["POST"])
 @login_required
 def image_add(product_id):
@@ -150,9 +134,6 @@ def image_add(product_id):
     return redirect(url_for("admin.product_edit", product_id=product_id))
 
 
-# ─────────────────────────────────────────────
-# API: видалення кольору (без перезавантаження)
-# ─────────────────────────────────────────────
 @bp.route("/colors/<int:color_id>/delete", methods=["POST"])
 @login_required
 def color_delete(color_id):
@@ -162,9 +143,6 @@ def color_delete(color_id):
     return jsonify({"status": "success"})
 
 
-# ─────────────────────────────────────────────
-# API: видалення зображення (без перезавантаження)
-# ─────────────────────────────────────────────
 @bp.route("/images/<int:image_id>/delete", methods=["POST"])
 @login_required
 def image_delete(image_id):
@@ -175,21 +153,16 @@ def image_delete(image_id):
     return jsonify({"status": "success"})
 
 
-# ─────────────────────────────────────────────
-# Видалення товару
-# ─────────────────────────────────────────────
 @bp.route("/products/<int:product_id>/delete", methods=["POST"])
 @login_required
 def product_delete(product_id):
     product = db.get_or_404(Product, product_id)
 
-    # Знаходимо всі кольори цього продукту
     colors = db.session.scalars(
         select(Color).where(Color.product_id == product.id)
     ).all()
     color_ids = [c.id for c in colors]
 
-    # Обнуляємо color_id в замовленнях які містять ці кольори
     if color_ids:
         db.session.execute(
             OrderItem.__table__.update()
@@ -197,7 +170,6 @@ def product_delete(product_id):
             .values(color_id=None)
         )
 
-    # Видаляємо файли зображень з диску, потім записи з БД
     images = db.session.scalars(
         select(ProductImage).where(ProductImage.product_id == product.id)
     ).all()
@@ -205,8 +177,7 @@ def product_delete(product_id):
         delete_images([img.filename, img.preview_filename])
         db.session.delete(img)
 
-    # Видаляємо кольори товару
-    for color in colors:  # colors вже є зверху
+    for color in colors:
         db.session.delete(color)
 
     db.session.delete(product)
@@ -215,9 +186,6 @@ def product_delete(product_id):
     return redirect(url_for("admin.product_list"))
 
 
-# ─────────────────────────────────────────────
-# API: збереження порядку зображень після drag & drop
-# ─────────────────────────────────────────────
 @bp.route("/images/reorder", methods=["POST"])
 @login_required
 def images_reorder():

@@ -1,4 +1,3 @@
-"""Тести на виправлені баги, щоб вони не повернулися після рефакторингу."""
 from datetime import date
 
 from extensions import db

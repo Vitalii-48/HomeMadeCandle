@@ -1,4 +1,3 @@
-// Додавання композиції до кошика через API
   function addComposition(cartUrl, id) {
     fetch(cartUrl, {
       method: "POST",
@@ -10,10 +9,8 @@
       if (data.ok) {
         updateCartBadges(data.cart_count);
 
-        // Видаляємо старі toast
         document.querySelectorAll(".toast").forEach(t => t.remove());
 
-        // Створюємо toast
         const toast = document.createElement("div");
         toast.className = "toast align-items-center text-bg-success border-0 show position-fixed bottom-0 end-0 m-3";
         toast.innerHTML = `
@@ -26,10 +23,8 @@
         `;
         document.body.appendChild(toast);
 
-        // Закриття toast кнопкою
         toast.querySelector(".btn-close").onclick = () => toast.remove();
 
-        // Автоматичне закриття через 3 секунди
         setTimeout(() => toast.remove(), 3000);
       }
     })

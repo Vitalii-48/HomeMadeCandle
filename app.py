@@ -1,7 +1,3 @@
-# app.py
-# Точка входу Flask-застосунку. Використовує фабричний патерн create_app()
-# для гнучкої конфігурації та спрощення тестування.
-
 from flask import Flask
 from config import Config
 from datetime import datetime
@@ -20,19 +16,6 @@ from services.cart import CartService
 
 
 def create_app(config_class=Config):
-    """
-    Фабрична функція для створення Flask-застосунку.
-
-    Патерн Application Factory дозволяє:
-    - створювати кілька екземплярів застосунку (наприклад, для тестів);
-    - легко підміняти конфігурацію (Config / TestingConfig / ProductionConfig).
-
-    Args:
-        config_class: клас конфігурації (за замовчуванням Config).
-
-    Returns:
-        app (Flask): сконфігурований екземпляр Flask-застосунку.
-    """
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
     )
@@ -53,7 +36,6 @@ def create_app(config_class=Config):
 
 
 def _register_extensions(app):
-    """Ініціалізація Flask-розширень (db, migrate, login_manager)."""
     db.init_app(app)
     migrate.init_app(app, db)
     login_manager.init_app(app)
@@ -61,18 +43,15 @@ def _register_extensions(app):
 
 
 def _register_blueprints(app):
-    """Реєстрація Blueprint-модулів (публічна частина, магазин, адмінка)."""
     app.register_blueprint(public_bp)
     app.register_blueprint(shop_bp)
     app.register_blueprint(admin_bp)
 
 
 def _register_jinja_globals(app):
-    """Реєстрація глобальних функцій/змінних, доступних у всіх Jinja2-шаблонах."""
     app.jinja_env.globals["get_image_url"] = get_image_url
     app.jinja_env.globals["now"] = datetime.now
 
-    # 🛒 КІЛЬКІСТЬ ТОВАРІВ У КОШИКУ
     @app.context_processor
     def inject_cart_count():
         return {
@@ -80,7 +59,6 @@ def _register_jinja_globals(app):
         }
 
 def _register_error_handlers(app):
-    """Власні сторінки помилок."""
 
     @app.errorhandler(404)
     def not_found(error):
@@ -88,19 +66,17 @@ def _register_error_handlers(app):
 
     @app.errorhandler(500)
     def server_error(error):
-        # Flask уже записав traceback у лог, тут лише скасовуємо транзакцію
         db.session.rollback()
         return render_template("errors/500.html"), 500
 
 
 def _register_commands(app):
-    """CLI-команди: flask create-admin."""
 
     @app.cli.command("create-admin")
     @click.option("--email", prompt=True)
     @click.password_option()
     def create_admin(email, password):
-        """Створює адміністратора або змінює пароль наявного."""
+        """Create an admin or change the password of an existing one."""
         user = User.query.filter_by(email=email).first() or User(email=email)
         user.password_hash = generate_password_hash(password)
         db.session.add(user)
@@ -110,14 +86,14 @@ def _register_commands(app):
 
     @app.cli.command("telegram-bot")
     def telegram_bot():
-        """Запускає бота для підтвердження номерів."""
+        """Run the bot with polling (local development)."""
         run_polling()
 
 
     @app.cli.command("set-webhook")
     @click.argument("site_url")
     def set_webhook_command(site_url):
-        """Підключає бота до сайту: flask set-webhook https://..."""
+        """Connect the bot to the site: flask set-webhook https://..."""
         if not app.config.get("TELEGRAM_WEBHOOK_SECRET"):
             raise click.ClickException("Додайте TELEGRAM_WEBHOOK_SECRET у .env")
         set_webhook(site_url)
@@ -125,25 +101,18 @@ def _register_commands(app):
 
     @app.cli.command("delete-webhook")
     def delete_webhook_command():
-        """Вимикає webhook."""
+        """Disable the webhook."""
         delete_webhook()
         click.echo("Webhook вимкнено.")
 
 
 def _register_routes(app):
-    """Реєстрація службових маршрутів застосунку."""
 
     @app.route("/health")
     def health():
-        """
-        Health-check endpoint.
-        Використовується балансувальником навантаження або моніторингом
-        для перевірки доступності сервера.
-        """
         return "OK", 200
 
 
 if __name__ == "__main__":
-    # Локальний запуск для розробки. У продакшені використовується Gunicorn.
     app = create_app()
     app.run(debug=True)

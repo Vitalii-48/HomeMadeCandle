@@ -1,4 +1,3 @@
-# blueprints/admin/compositions.py
 from sqlalchemy import select
 from flask import render_template, request, redirect, url_for, flash
 from flask_login import login_required
@@ -8,9 +7,6 @@ from services.photos import delete_composition_photos, replace_composition_photo
 from . import bp
 
 
-# ─────────────────────────────────────────────
-# Список композицій
-# ─────────────────────────────────────────────
 @bp.route("/compositions")
 @login_required
 def composition_list():
@@ -20,9 +16,6 @@ def composition_list():
     return render_template("admin/composition_list.html", compositions=compositions)
 
 
-# ─────────────────────────────────────────────
-# Створення композиції
-# ─────────────────────────────────────────────
 @bp.route("/compositions/new", methods=["GET", "POST"])
 @login_required
 def composition_new():
@@ -45,9 +38,6 @@ def composition_new():
     return render_template("admin/composition_form.html", composition=None)
 
 
-# ─────────────────────────────────────────────
-# Редагування композиції
-# ─────────────────────────────────────────────
 @bp.route("/compositions/<int:comp_id>/edit", methods=["GET", "POST"])
 @login_required
 def composition_edit(comp_id):
@@ -67,9 +57,6 @@ def composition_edit(comp_id):
     return render_template("admin/composition_form.html", composition=comp)
 
 
-# ─────────────────────────────────────────────
-# Видалення композиції
-# ─────────────────────────────────────────────
 @bp.route("/compositions/<int:comp_id>/delete", methods=["POST"])
 @login_required
 def composition_delete(comp_id):

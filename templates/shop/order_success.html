@@ -1,8 +1,6 @@
-<!-- templates/shop/order_success.html -->
 {% extends "base.html" %}
 {% block content %}
 
-<!-- ===== СТОРІНКА УСПІШНОГО ЗАМОВЛЕННЯ ===== -->
 <div class="container text-center py-5">
 
   <div class="mb-4">
@@ -11,13 +9,10 @@
 
   <h1 class="h4 mb-3">Дякуємо за замовлення!</h1>
 
-  <!-- Номер замовлення -->
   <p class="text-muted">Номер замовлення: <strong>#{{ order.order_number }}</strong></p>
 
-  <!-- Контактний телефон -->
   <p>Ми зв'яжемося з вами за номером <strong>{{ order.phone }}</strong></p>
 
-  <!-- Спосіб зв'язку -->
   <p class="text-muted">
     Спосіб зв'язку:
     {% if order.contact_method == "phone" %}Телефон
@@ -26,7 +21,6 @@
     {% endif %}
   </p>
 
-  <!-- Кнопки навігації після замовлення -->
   <div class="d-flex justify-content-center gap-3 flex-wrap mt-4">
     <a class="btn btn-primary" href="{{ url_for('public.catalog') }}">
       Повернутися до каталогу

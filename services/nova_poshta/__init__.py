@@ -1,4 +1,3 @@
-# Є NOVA_POSHTA_API_KEY — справжній API, немає — демо-дані
 from flask import current_app
 
 from . import fake, real

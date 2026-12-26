@@ -1,7 +1,3 @@
-# services/images.py
-# Завантаження та видалення зображень у Supabase Storage.
-# Автоматично генерує прев'ю 200×200 для кожного фото.
-
 import os
 import uuid
 from io import BytesIO
@@ -10,16 +6,11 @@ from PIL import Image
 from supabase import create_client
 
 ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png", "gif", "webp"}
-PREVIEW_SIZE = (200, 200)   # розмір прев'ю в пікселях
-BUCKET = "images_candles"   # назва bucket у Supabase Storage
+PREVIEW_SIZE = (200, 200)
+BUCKET = "images_candles"
 
 
 def _get_supabase():
-    """
-    Створює та повертає клієнт Supabase.
-    Викликається при кожній операції — клієнт легкий, кешування не потрібне.
-    Змінні середовища читаються з .env через config.py.
-    """
     url = os.environ.get("SUPABASE_URL")
     key = os.environ.get("SUPABASE_KEY")
     if not url or not key:
@@ -28,30 +19,10 @@ def _get_supabase():
 
 
 def allowed_file(filename: str) -> bool:
-    """Перевіряє, чи є розширення файлу допустимим."""
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
 def save_image(file_storage) -> tuple[str, str]:
-    """
-    Зберігає зображення та його прев'ю у Supabase Storage.
-
-    Кроки:
-    1. Перевірка розширення.
-    2. Генерація унікального імені файлу (uuid).
-    3. Завантаження оригіналу.
-    4. Генерація прев'ю 200×200 через Pillow і завантаження.
-
-    Args:
-        file_storage: об'єкт FileStorage з Flask request.files.
-
-    Returns:
-        (unique_filename, preview_filename): імена файлів у Supabase.
-
-    Raises:
-        ValueError: якщо розширення файлу недопустиме.
-        RuntimeError: якщо SUPABASE_URL/KEY не задані.
-    """
     if not allowed_file(file_storage.filename):
         raise ValueError(f"Недопустиме розширення файлу: {file_storage.filename}")
 
@@ -60,20 +31,18 @@ def save_image(file_storage) -> tuple[str, str]:
     preview_name = f"preview_{unique_name}"
 
     file_bytes = file_storage.read()
-    # перевіряємо вміст ДО завантаження, щоб у сховищі не лишалося сміття
+    # Validate before uploading, so no junk is left in storage
     try:
         Image.open(BytesIO(file_bytes)).verify()
     except Exception as error:
         raise ValueError("Файл пошкоджений або не є зображенням") from error
     supabase = _get_supabase()
 
-    # Завантажуємо оригінал
     supabase.storage.from_(BUCKET).upload(unique_name, file_bytes)
 
-    # Генеруємо та завантажуємо прев'ю
     img = Image.open(BytesIO(file_bytes))
     if ext in ("jpg", "jpeg", "webp"):
-        img = img.convert("RGB")  # прибираємо прозорість для JPEG-сумісності
+        img = img.convert("RGB")
     img.thumbnail(PREVIEW_SIZE)
     buf = BytesIO()
     img.save(buf, format="PNG")
@@ -83,13 +52,6 @@ def save_image(file_storage) -> tuple[str, str]:
 
 
 def get_image_url(filename: str) -> str | None:
-    """
-    Повертає публічний URL зображення з Supabase Storage.
-    Використовується у Jinja2-шаблонах як глобальна функція get_image_url().
-
-    Returns:
-        str: публічний URL або None якщо filename порожній.
-    """
     if not filename:
         return None
     url = os.environ.get("SUPABASE_URL")
@@ -97,14 +59,6 @@ def get_image_url(filename: str) -> str | None:
 
 
 def delete_images(filenames: list[str]) -> None:
-    """
-    Видаляє список файлів із Supabase Storage.
-    None та порожні рядки у списку ігноруються.
-    Якщо список порожній — нічого не робить.
-
-    Args:
-        filenames: список імен файлів для видалення.
-    """
     filenames = [f for f in filenames if f]
     if not filenames:
         return

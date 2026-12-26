@@ -1,4 +1,3 @@
-<!-- templates/shop/checkout.html -->
 {% extends "base.html" %}
 {% block content %}
 
@@ -25,21 +24,17 @@
     </div>
   {% endif %}
 
-  <!-- Повідомлення про помилку (наприклад, не підтверджено телефон) -->
   {% if error %}
     <div class="alert alert-danger">{{ error }}</div>
   {% endif %}
 
-  <!-- action явно вказано, щоб POST гарантовано йшов на цей же маршрут -->
   <form method="post" action="{{ url_for('shop.checkout') }}" class="row g-3">
 
-    <!-- Ім'я покупця -->
     <div class="col-12 col-md-6">
       <label class="form-label">Ім'я</label>
       <input name="name" class="form-control" required>
     </div>
 
-    <!-- ===== 1. СПОСІБ ЗВ'ЯЗКУ ===== -->
     <div class="col-12 col-md-6">
       <label class="form-label">Спосіб зв'язку</label>
       <select name="contact_method" id="contact-method" class="form-select" required
@@ -51,7 +46,6 @@
       </select>
     </div>
 
-    <!-- ===== 2. НОМЕР (з'являється після вибору способу) ===== -->
     <div class="col-12 col-md-6 d-none" id="phone-section">
       <label class="form-label" for="phone" id="phone-label">Телефон</label>
       <div class="input-group">
@@ -65,7 +59,6 @@
       <a id="tg-link" class="btn btn-primary d-none" target="_blank" rel="noopener">Відкрити бота</a>
     </div>
 
-    <!-- ===== 3. КОД (демо) ===== -->
     <div class="col-12 col-md-6 d-none" id="code-section">
       <label class="form-label">Код підтвердження</label>
       <div class="input-group">
@@ -77,7 +70,6 @@
       <div id="error-msg" class="text-danger mt-1 d-none"></div>
     </div>
 
-    <!-- ===== СПОСІБ ДОСТАВКИ ===== -->
     <div class="col-12">
       <label class="form-label">Спосіб доставки</label>
       <div class="d-flex gap-3">
@@ -94,22 +86,17 @@
       </div>
     </div>
 
-    <!-- ===== ПОЛЯ НОВОЇ ПОШТИ (ховаються при самовивозі) ===== -->
     <div class="col-12" id="np-section">
       <div class="row g-2">
 
-        <!-- Пошук міста (з автопідказками) -->
         <div class="col-12 col-md-6">
           <label class="form-label">Місто</label>
           <input type="text" id="np-city-input" class="form-control"
                  placeholder="Введіть місто..." autocomplete="off">
-          <!-- Приховані поля для передачі ref і назви міста у POST-форму -->
           <input type="hidden" name="np_city_name" id="np-city-name">
-          <!-- Список підказок (заповнюється JS) -->
           <div id="city-suggestions" class="list-group mt-1" style="display:none"></div>
         </div>
 
-        <!-- Вибір відділення (стає активним після вибору міста) -->
         <div class="col-12 col-md-6">
           <label class="form-label">Пункт видачі</label>
           <input type="text" id="np-warehouse-search" class="form-control mb-2"
@@ -122,14 +109,12 @@
       </div>
     </div>
 
-    <!-- Коментар до замовлення -->
     <div class="col-12">
       <label class="form-label">Коментар</label>
       <textarea name="comment" class="form-control" rows="3"
                 placeholder="Додаткові побажання щодо замовлення або доставки"></textarea>
     </div>
 
-    <!-- Кнопки: submit (заблокований до верифікації) та повернення до кошика -->
     <div class="col-12 d-flex gap-2 flex-wrap">
       <button class="btn btn-primary" type="submit" id="submit-btn" disabled>
         Підтвердити замовлення
@@ -142,7 +127,6 @@
   </form>
 </div>
 
-<!-- Передаємо всі Flask URL у JS через data-атрибути одного прихованого div -->
 <div id="api-urls"
      data-send-url="{{ url_for('shop.send_verification') }}"
      data-check-url="{{ url_for('shop.check_verification') }}"

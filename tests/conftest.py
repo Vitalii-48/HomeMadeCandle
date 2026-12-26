@@ -96,5 +96,4 @@ def admin_user(app):
 
 @pytest.fixture(autouse=True)
 def reset_login_lock():
-    """Блокування входу живе в пам'яті, тому очищаємо його між тестами."""
     failed_logins.clear()

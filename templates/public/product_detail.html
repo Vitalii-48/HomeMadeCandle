@@ -1,23 +1,19 @@
-<!-- templates/public/product_detail.html -->
 {% extends "base.html" %}
 {% block content %}
 
 <div class="container py-4">
 
-  <!-- Кнопка повернення до каталогу -->
   <a href="{{ url_for('public.catalog') }}" class="btn btn-outline-secondary mb-3">
     <i class="bi bi-arrow-left me-1"></i> До каталогу
   </a>
 
   <div class="row g-4">
 
-    <!-- ===== ЛІВА КОЛОНКА: КАРУСЕЛЬ ЗОБРАЖЕНЬ ===== -->
     <div class="col-12 col-md-6">
       <div id="carousel{{ product.id }}" class="carousel slide" data-bs-ride="carousel">
         <div class="carousel-inner">
           {% for img in product.images %}
             <div class="carousel-item {% if loop.first %}active{% endif %}">
-              <!-- Обмеження висоти на мобільних: max-height адаптується -->
               <img src="{{ get_image_url(img.filename) }}"
                    class="d-block w-100 img-fluid rounded"
                    alt="{{ img.alt_text or product.name }}"
@@ -26,7 +22,6 @@
           {% endfor %}
         </div>
 
-        <!-- Стрілки — тільки якщо більше 1 зображення -->
         {% if product.images|length > 1 %}
         <button class="carousel-control-prev" type="button"
                 data-bs-target="#carousel{{ product.id }}" data-bs-slide="prev">
@@ -40,12 +35,10 @@
       </div>
     </div>
 
-    <!-- ===== ПРАВА КОЛОНКА: ІНФОРМАЦІЯ ПРО ТОВАР ===== -->
     <div class="col-12 col-md-6">
       <h1 class="h4 mb-3">{{ product.name }}</h1>
       <p class="text-muted">{{ product.description or "" }}</p>
 
-      <!-- Характеристики товару -->
       <ul class="list-unstyled small text-muted mb-3">
         {% if product.wax_type %}<li><strong>Віск:</strong> {{ product.wax_type }}</li>{% endif %}
         {% if product.category %}<li><strong>Категорія:</strong> {{ product.category }}</li>{% endif %}
@@ -55,13 +48,11 @@
         {% if product.weight %}<li><strong>Вага:</strong> {{ product.weight }} г</li>{% endif %}
       </ul>
 
-      <!-- Вибір кольору (підключається окремий partial) -->
       <div class="mb-3">
         <label class="form-label fw-semibold">Колір</label>
         {% include "partials/color_picker.html" %}
       </div>
 
-      <!-- Вибір кількості -->
       <div class="mb-3">
         <label class="form-label fw-semibold">Кількість</label>
         <div class="input-group" style="max-width: 120px;">
@@ -71,7 +62,6 @@
         </div>
       </div>
 
-      <!-- Прихований блок з даними товару для JS (id, базова ціна, масив кольорів) -->
       <div id="product-data"
            data-id="{{ product.id }}"
            data-price="{{ product.price|int }}"
@@ -80,7 +70,6 @@
            data-cart-url="{{ url_for('shop.cart') }}">
       </div>
 
-      <!-- Динамічна ціна (оновлюється при зміні кольору) -->
       <div class="mb-3">
         <div id="price-display" class="fw-semibold fs-5">Ціна: {{ product.price|int }} грн.</div>
       </div>
@@ -93,7 +82,6 @@
   </div>
 </div>
 
-<!-- Підключаємо винесений JS -->
 <script src="{{ url_for('static', filename='js/public/product_detail.js') }}"></script>
 
 {% endblock %}

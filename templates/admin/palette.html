@@ -1,5 +1,3 @@
-<!--templates\admin\palette.html -->
-
 {% extends "base.html" %}
 {% block content %}
 <div class="container py-4" style="max-width: 720px;">
@@ -8,7 +6,6 @@
     <a href="{{ url_for('admin.admin_index') }}" class="btn btn-outline-secondary btn-sm">← Назад</a>
   </div>
 
-  <!-- Існуючі кольори -->
   {% for c in palette %}
   <div class="d-flex align-items-center gap-2 mb-2">
     <div style="width:32px;height:32px;border-radius:50%;background:{{ c.color_hex }};border:1px solid #dee2e6;"></div>
@@ -26,7 +23,6 @@
 
   <hr class="my-4">
 
-  <!-- Форма додавання -->
   <h5>Додати колір</h5>
   <form method="post" action="{{ url_for('admin.palette_add') }}" class="row g-2">
     <div class="col-5">

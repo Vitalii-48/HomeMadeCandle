@@ -1,4 +1,3 @@
-# blueprints/admin/orders.py
 from sqlalchemy import select
 from flask import render_template, redirect, url_for, flash
 from flask_login import login_required
@@ -7,9 +6,6 @@ from models import Order
 from . import bp
 
 
-# ─────────────────────────────────────────────
-# Список замовлень
-# ─────────────────────────────────────────────
 @bp.route("/orders")
 @login_required
 def order_list():
@@ -19,9 +15,6 @@ def order_list():
     return render_template("admin/order_list.html", orders=orders)
 
 
-# ─────────────────────────────────────────────
-# Позначення замовлення як "Відправлене"
-# ─────────────────────────────────────────────
 @bp.route("/orders/<int:order_id>/mark_sent", methods=["POST"])
 @login_required
 def order_mark_sent(order_id):
@@ -32,9 +25,6 @@ def order_mark_sent(order_id):
     return redirect(url_for("admin.order_list"))
 
 
-# ─────────────────────────────────────────────
-# Видалення замовлення
-# ─────────────────────────────────────────────
 @bp.route("/orders/<int:order_id>/delete", methods=["POST"])
 @login_required
 def order_delete(order_id):

@@ -28,7 +28,8 @@ def telegram_status():
 
 
 @bp.route("/telegram/webhook", methods=["POST"])
-@csrf.exempt  # запит надсилає Telegram, замість CSRF перевіряємо секрет
+# Called by Telegram: protected by the secret header instead of CSRF
+@csrf.exempt
 def telegram_webhook():
     secret = current_app.config.get("TELEGRAM_WEBHOOK_SECRET")
     received = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")

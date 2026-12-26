@@ -1,5 +1,3 @@
-# services/orders.py
-# Бізнес-логіка замовлень: без request, session і render_template
 from datetime import date
 
 from flask import current_app
@@ -14,7 +12,7 @@ ORDER_FIELDS = (
 
 
 def generate_order_number() -> str:
-    """Номер у форматі YYYYMMDD-XXXX."""
+    """Format YYYYMMDD-XXXX, based on the highest number (safe after deletions)."""
     prefix = date.today().strftime("%Y%m%d")
     last = db.session.query(db.func.max(Order.order_number)).filter(
         Order.order_number.like(f"{prefix}-%")
@@ -24,7 +22,6 @@ def generate_order_number() -> str:
 
 
 def _build_item(entry: dict) -> OrderItem | None:
-    """Перетворює позицію кошика на OrderItem. None, якщо товару вже немає."""
     common = {"quantity": entry["quantity"], "unit_price": entry["unit_price"]}
 
     if entry.get("product_id"):
@@ -44,7 +41,6 @@ def _build_item(entry: dict) -> OrderItem | None:
 
 
 def create_order(data, cart: list, phone_verified: bool = False) -> Order:
-    """Створює та зберігає замовлення з даних форми і кошика."""
     order = Order(
         order_number=generate_order_number(),
         customer_name=data.get("name"),

@@ -1,5 +1,3 @@
-# blueprints/shop/routes.py
-
 from flask import render_template, request, redirect, url_for, jsonify, session, abort, current_app
 from extensions import db
 from models import Product, Color, Order, Composition
@@ -18,7 +16,6 @@ DELIVERY_TYPES = {"nova_poshta", "pickup"}
 
 
 def parse_quantity(value) -> int:
-    """Кількість з запиту: ціле число від 1 до 99."""
     try:
         return min(99, max(1, int(value)))
     except (TypeError, ValueError):
@@ -26,7 +23,6 @@ def parse_quantity(value) -> int:
 
 
 def validate_checkout(form) -> str | None:
-    """Повертає текст помилки або None, якщо дані коректні."""
     if not form.get("name", "").strip():
         return "Введіть ім'я"
     if form.get("contact_method") not in CONTACT_METHODS:
@@ -40,17 +36,8 @@ def validate_checkout(form) -> str | None:
     return None
 
 
-# ─────────────────────────────────────────────
-# Допоміжна функція: ціна з урахуванням кольору
-# price_modifier — відсоток надбавки (наприклад, 10 = +10% до базової ціни)
-# ─────────────────────────────────────────────
-# ─────────────────────────────────────────────
-# СТОРІНКА КОШИКА
-# ─────────────────────────────────────────────
 @bp.route("/cart")
 def cart():
-    # Зберігаємо звідки прийшов користувач для кнопки "Повернутись"
-    # після location.reload() referrer вказує на сам кошик — ігноруємо
     cart_url = url_for('shop.cart')
     referrer = request.referrer or ''
     if referrer and cart_url not in referrer:
@@ -62,9 +49,6 @@ def cart():
     return render_template("shop/cart.html", items=items, total=total, back_url=back_url)
 
 
-# ─────────────────────────────────────────────
-# ДОДАВАННЯ ТОВАРУ АБО КОМПОЗИЦІЇ ДО КОШИКА
-# ─────────────────────────────────────────────
 @bp.route("/cart/add", methods=["POST"])
 def cart_add():
     data           = request.get_json(silent=True) or {}
@@ -93,9 +77,6 @@ def cart_add():
     return jsonify({"ok": False, "error": "no item", "cart_count": CartService.count()})
 
 
-# ─────────────────────────────────────────────
-# ОНОВЛЕННЯ КІЛЬКОСТІ ПОЗИЦІЇ В КОШИКУ
-# ─────────────────────────────────────────────
 @bp.route("/cart/update/<int:index>", methods=["POST"])
 def cart_update(index):
     qty = parse_quantity((request.get_json(silent=True) or {}).get("quantity"))
@@ -103,20 +84,13 @@ def cart_update(index):
     return jsonify({"ok": True})
 
 
-# ─────────────────────────────────────────────
-# ВИДАЛЕННЯ ПОЗИЦІЇ З КОШИКА
-# ─────────────────────────────────────────────
 @bp.route("/cart/remove/<int:index>", methods=["POST"])
 def cart_remove(index):
     CartService.remove(index)
     return jsonify({"ok": True})
 
 
-# ─────────────────────────────────────────────
-# ОФОРМЛЕННЯ ЗАМОВЛЕННЯ
-# ─────────────────────────────────────────────
 def render_checkout(error: str | None = None):
-    """Сторінка оформлення разом зі списком товарів із кошика."""
     items, total = CartService.get_items()
     return render_template("shop/checkout.html", error=error, items=items, total=total)
 
@@ -128,11 +102,9 @@ def checkout():
         cart  = CartService.get()
         phone = form.get("phone", "")
 
-        # Перевіряємо що номер телефону верифіковано через OTP у цій сесії
         if not verification.is_confirmed(phone):
             return render_checkout("Підтвердіть номер телефону")
 
-        # Якщо кошик порожній — повертаємо назад без створення замовлення
         if not cart:
             return redirect(url_for("shop.cart"))
 
@@ -140,7 +112,6 @@ def checkout():
         if error:
             return render_checkout(error)
 
-        # По-справжньому номер підтверджує лише Telegram, демо-код ні
         by_telegram = verification.confirmed_by_telegram()
         if (form["contact_method"] == "telegram" and not by_telegram
                 and current_app.config.get("TELEGRAM_BOT_USERNAME")):
@@ -151,8 +122,6 @@ def checkout():
         session["last_order_id"] = order.id
         verification.reset()
 
-        # Відправляємо повідомлення в Telegram після успішного збереження.
-        # Помилка відправки не скасовує замовлення (обробляється всередині сервісу).
         send_order_notification(order)
 
         return redirect(url_for("shop.order_success", order_id=order.id))
@@ -160,35 +129,24 @@ def checkout():
     return render_checkout()
 
 
-# ─────────────────────────────────────────────
-# СТОРІНКА УСПІШНОГО ЗАМОВЛЕННЯ
-# ─────────────────────────────────────────────
 @bp.route("/order/success/<int:order_id>")
 def order_success(order_id):
-    # Чуже замовлення не можна переглянути, підставивши інший id в URL
+    # Customers may only see their own order
     if session.get("last_order_id") != order_id:
         abort(404)
     order = db.get_or_404(Order, order_id)
     return render_template("shop/order_success.html", order=order)
 
 
-# ─────────────────────────────────────────────
-# OTP: ВІДПРАВКА КОДУ ВЕРИФІКАЦІЇ
-# ─────────────────────────────────────────────
 @bp.route("/verify/send", methods=["POST"])
 def send_verification():
     phone = request.get_json().get("phone", "").strip()
     if not PHONE_RE.match(phone):
         return jsonify({"ok": False, "error": "Номер у форматі +380XXXXXXXXX"})
     code = verification.generate_code(phone)
-    # ДЕМО: замість SMS віддаємо код у браузер, щоб показати його на сторінці
     return jsonify({"ok": True, "demo_code": code})
 
 
-# ─────────────────────────────────────────────
-# OTP: ПЕРЕВІРКА КОДУ ВЕРИФІКАЦІЇ
-# Верифікований номер зберігається у сесії для checkout
-# ─────────────────────────────────────────────
 @bp.route("/verify/check", methods=["POST"])
 def check_verification():
     data  = request.get_json()
@@ -199,10 +157,6 @@ def check_verification():
     return jsonify({"ok": False, "error": "Невірний або прострочений код"})
 
 
-# ─────────────────────────────────────────────
-# НОВА ПОШТА: ПОШУК МІСТ
-# Мінімум 2 символи для запиту (перевірка також у JS)
-# ─────────────────────────────────────────────
 @bp.route("/nova-poshta/cities")
 def np_cities():
     query = request.args.get("q", "")
@@ -211,9 +165,6 @@ def np_cities():
     return jsonify(search_cities(query))
 
 
-# ─────────────────────────────────────────────
-# НОВА ПОШТА: ВІДДІЛЕННЯ ЗА REF МІСТА
-# ─────────────────────────────────────────────
 @bp.route("/nova-poshta/warehouses")
 def np_warehouses():
     city_ref = request.args.get("city_ref", "")

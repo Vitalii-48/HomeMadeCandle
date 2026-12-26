@@ -1,4 +1,3 @@
-<!-- templates/public/compositions.html -->
 {% extends "base.html" %}
 {% block content %}
 
@@ -7,14 +6,11 @@
   <h1 class="display-5 mb-2">Композиції</h1>
   <p class="text-muted mb-4">Надихайся прикладами: букети, подарункові набори і більше.</p>
 
-  <!-- ===== СІТКА КОМПОЗИЦІЙ ===== -->
-  <!-- col-12 на мобільних (1 в ряд), col-md-6 (2 в ряд), col-lg-4 (3 в ряд) -->
   <div class="row g-4">
     {% for comp in compositions %}
       <div class="col-12 col-md-6 col-lg-4">
         <div class="card h-100 shadow-sm">
 
-          <!-- Зображення композиції -->
           {% if comp.image %}
           <img src="{{ get_image_url(comp.image) }}"
                class="card-img-top img-fluid"
@@ -26,7 +22,6 @@
             <h5 class="card-title">{{ comp.title }}</h5>
             <p class="card-text text-muted flex-grow-1">{{ comp.description }}</p>
 
-            <!-- Ціна + кнопка додавання до кошика -->
             <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-2">
               <p class="card-price mb-0 fw-bold">{{ comp.price }} грн</p>
               <button type="button"
@@ -41,7 +36,6 @@
         </div>
       </div>
     {% else %}
-      <!-- Порожній список композицій -->
       <div class="col-12 text-center py-5">
         <p class="text-muted mb-3">Наразі немає композицій.</p>
         <a href="{{ url_for('public.index') }}" class="btn btn-outline-secondary">

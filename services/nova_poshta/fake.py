@@ -1,7 +1,4 @@
-# services/nova_poshta/fake.py
-# Демо-дані замість API Нової Пошти: формат відповіді такий самий, як у real.py
-
-# місто: (область, вулиці з відділеннями)
+# Demo data with the same response format as real.py
 _DATA = {
     "Вінниця": ("Вінницька", ["Соборна, 32", "Хмельницьке шосе, 1", "Київська, 2", "Келецька, 57"]),
     "Київ": ("Київська", ["Хрещатик, 22", "Велика Васильківська, 5", "Оболонський пр., 19", "Здолбунівська, 7"]),
@@ -17,7 +14,6 @@ _DATA = {
 
 
 def search_cities(query: str) -> list:
-    """Міста, назва яких починається з введеного тексту."""
     query = query.strip().casefold()
     return [
         {"ref": str(number), "name": f"{city} ({region} обл.)"}
@@ -27,7 +23,6 @@ def search_cities(query: str) -> list:
 
 
 def get_warehouses(city_ref: str) -> list:
-    """Відділення та поштомати міста за його ref."""
     streets_by_ref = {str(n): v[1] for n, v in enumerate(_DATA.values(), start=1)}
     streets = streets_by_ref.get(city_ref, [])
     branches = [

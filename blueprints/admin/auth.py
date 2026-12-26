@@ -1,4 +1,3 @@
-# blueprints/admin/auth.py
 import time
 
 from sqlalchemy import select
@@ -11,7 +10,7 @@ from . import bp
 
 MAX_ATTEMPTS = 5
 LOCK_SECONDS = 15 * 60
-# email -> час невдалих спроб. Живе в пам'яті: достатньо для одного worker
+# In memory: enough for a single worker, reset on restart
 failed_logins: dict[str, list[float]] = {}
 
 
@@ -20,18 +19,12 @@ def _recent_failures(email: str) -> list[float]:
     return [t for t in failed_logins.get(email, []) if now - t < LOCK_SECONDS]
 
 
-# ─────────────────────────────────────────────
-# Головна сторінка адмінки
-# ─────────────────────────────────────────────
 @bp.route("/")
 @login_required
 def admin_index():
     return render_template("admin/index.html")
 
 
-# ─────────────────────────────────────────────
-# Авторизація
-# ─────────────────────────────────────────────
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -54,9 +47,6 @@ def login():
     return render_template("admin/login.html")
 
 
-# ─────────────────────────────────────────────
-# Вихід із системи
-# ─────────────────────────────────────────────
 @bp.route("/logout")
 @login_required
 def logout():

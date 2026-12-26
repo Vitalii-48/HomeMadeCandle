@@ -1,11 +1,9 @@
-<!-- templates/partials/header.html -->
 <nav class="navbar navbar-expand-md navbar-light bg-light shadow-sm">
   <div class="container">
 
     {% if request.blueprint in ["public", "shop"] %}
       <a class="navbar-brand" href="{{ url_for('public.index') }}">Shop HomeMadeCandle</a>
 
-      {# Бейдж кошика — кількість товарів у сесії #}
       <a class="btn btn-outline-secondary btn-sm ms-auto me-2 d-md-none position-relative"
          href="{{ url_for('shop.cart') }}">
         🛒

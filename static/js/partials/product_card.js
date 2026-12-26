@@ -1,10 +1,3 @@
-// static/js/partials/product_card.js
-// Весь JS для картки товару (templates/partials/product_card.html)
-// URL для API (cart_add, redirect) та дані (product_id, basePrice, colors)
-// передаються через data-атрибути кнопок та елементів у шаблоні
-
-
-// Оновлення всіх бейджів кошика на сторінці
 function updateCartBadges(count) {
   document.querySelectorAll('.cart-badge').forEach(badge => {
     badge.textContent = count;
@@ -12,7 +5,6 @@ function updateCartBadges(count) {
   });
 }
 
-// Додавання товару до кошика
 function addToCart(btn) {
   const productId  = parseInt(btn.dataset.productId);
   const cartAddUrl = btn.dataset.cartUrl;
@@ -28,15 +20,12 @@ function addToCart(btn) {
   .then(res => res.json())
   .then(data => {
     if (data.ok) {
-      // Оновлюємо всі бейджі лічильника
       if (data.cart_count !== undefined) {
         updateCartBadges(data.cart_count);
       }
 
-      // Видаляємо старі toast
       document.querySelectorAll(".toast-cart").forEach(t => t.remove());
 
-      // Toast повідомлення
       const toast = document.createElement("div");
       toast.className = "toast-cart toast align-items-center text-bg-success border-0 show position-fixed bottom-0 end-0 m-3";
       toast.style.zIndex = "9999";
@@ -54,8 +43,6 @@ function addToCart(btn) {
   .catch(err => console.error("Помилка додавання до кошика:", err));
 }
 
-
-// Оновлення ціни при виборі кольору в картці
 document.querySelectorAll('.card-body[data-product-id]').forEach(cardBody => {
   const productId = cardBody.dataset.productId;
   const basePrice = parseInt(cardBody.dataset.basePrice);

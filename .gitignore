@@ -1,9 +1,9 @@
-# Віртуальне середовище
+# Virtual environment
 .venv/
 env/
 venv/
 
-# Кеші та тимчасові файли
+# Caches and temporary files
 __pycache__/
 *.pyc
 *.pyo
@@ -12,11 +12,11 @@ __pycache__/
 .pytest_cache/
 pytest-cache-files-*/
 
-# Конфігураційні файли середовища
+# Environment files
 *.env
 .env
 
-# Логи
+# Logs
 *.log
 
 
