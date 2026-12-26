@@ -54,7 +54,7 @@ The site runs at http://127.0.0.1:5000, the admin panel at `/admin`.
 |---|---|
 | Local | `flask --app app telegram-bot` (polling) in a second terminal |
 | Production | webhook: `flask --app app set-webhook https://your-site` |
-| Demo code | `OTP_DEMO=1`: simulated SMS sent to the owner's Telegram, not real verification |
+| Demo code | phone or Viber: enter the code shown on the page, the order is marked as unverified |
 
 Use separate bots for local development and production: one bot cannot use polling and a webhook at the same time.
 

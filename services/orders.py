@@ -43,12 +43,13 @@ def _build_item(entry: dict) -> OrderItem | None:
     return OrderItem(composition_id=composition.id, **common)
 
 
-def create_order(data, cart: list) -> Order:
+def create_order(data, cart: list, phone_verified: bool = False) -> Order:
     """Створює та зберігає замовлення з даних форми і кошика."""
     order = Order(
         order_number=generate_order_number(),
         customer_name=data.get("name"),
         status="new",
+        phone_verified=phone_verified,
         **{field: data.get(field) for field in ORDER_FIELDS},
     )
     db.session.add(order)

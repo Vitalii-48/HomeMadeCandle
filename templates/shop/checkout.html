@@ -19,51 +19,42 @@
       <input name="name" class="form-control" required>
     </div>
 
-    <!-- ===== ТЕЛЕФОН + OTP ВЕРИФІКАЦІЯ ===== -->
-    <div class="col-12 col-md-6">
-      <label class="form-label">Телефон</label>
-      <div class="input-group">
-        <input name="phone" id="phone" type="tel" class="form-control" required
-               {% if config.TELEGRAM_BOT_USERNAME and not config.OTP_DEMO %}readonly placeholder="Підтягнеться з Telegram"{% else %}placeholder="+380XXXXXXXXX"{% endif %}>
-        <button class="btn btn-outline-secondary{% if config.TELEGRAM_BOT_USERNAME and not config.OTP_DEMO %} d-none{% endif %}" type="button" id="send-code-btn">
-          Отримати код
-        </button>
-      </div>
-    </div>
-
-    {% if config.TELEGRAM_BOT_USERNAME %}
-    <div class="col-12 col-md-6 d-flex align-items-end gap-2 flex-wrap">
-      <button class="btn btn-outline-primary" type="button" id="tg-verify-btn">Підтвердити через Telegram</button>
-      <a id="tg-link" class="btn btn-primary d-none" target="_blank" rel="noopener">Відкрити бота</a>
-    </div>
-    {% endif %}
-
-    <!-- Поле для OTP (ховається до натискання "Отримати код") -->
-    <div class="col-12 col-md-6" id="code-section" style="display:none">
-      <label class="form-label">Код підтвердження</label>
-      <div class="input-group">
-        <input type="text" id="code-input" class="form-control"
-               placeholder="Введіть 4-значний код" maxlength="4">
-        <button class="btn btn-outline-primary" type="button" id="verify-btn">
-          Підтвердити
-        </button>
-      </div>
-      <!-- Успішна верифікація -->
-      <div id="verified-msg" class="text-success mt-1" style="display:none">
-        ✅ Номер підтверджено
-      </div>
-      <!-- Помилка верифікації -->
-      <div id="error-msg" class="text-danger mt-1" style="display:none"></div>
-    </div>
-
-    <!-- Спосіб зв'язку після замовлення -->
+    <!-- ===== 1. СПОСІБ ЗВ'ЯЗКУ ===== -->
     <div class="col-12 col-md-6">
       <label class="form-label">Спосіб зв'язку</label>
-      <select name="contact_method" class="form-select" required>
-        <option value="phone" selected>Телефон</option>
+      <select name="contact_method" id="contact-method" class="form-select" required
+              data-telegram="{{ 'bot' if config.TELEGRAM_BOT_USERNAME else 'code' }}">
+        <option value="" selected disabled>Оберіть спосіб</option>
+        <option value="phone">Телефон</option>
         <option value="viber">Viber</option>
         <option value="telegram">Telegram</option>
       </select>
+    </div>
+
+    <!-- ===== 2. НОМЕР (з'являється після вибору способу) ===== -->
+    <div class="col-12 col-md-6 d-none" id="phone-section">
+      <label class="form-label" for="phone" id="phone-label">Телефон</label>
+      <div class="input-group">
+        <input name="phone" id="phone" type="tel" class="form-control" required>
+        <button class="btn btn-outline-secondary" type="button" id="send-code-btn">Отримати код</button>
+      </div>
+    </div>
+
+    <div class="col-12 d-none" id="telegram-section">
+      <button class="btn btn-outline-primary" type="button" id="tg-verify-btn">Зв'язатися через Telegram</button>
+      <a id="tg-link" class="btn btn-primary d-none" target="_blank" rel="noopener">Відкрити бота</a>
+    </div>
+
+    <!-- ===== 3. КОД (демо) ===== -->
+    <div class="col-12 col-md-6 d-none" id="code-section">
+      <label class="form-label">Код підтвердження</label>
+      <div class="input-group">
+        <input type="text" id="code-input" class="form-control" inputmode="numeric" maxlength="4">
+        <button class="btn btn-outline-primary" type="button" id="verify-btn">Підтвердити</button>
+      </div>
+      <div class="form-text" id="demo-hint"></div>
+      <div id="verified-msg" class="text-success mt-1 d-none">✅ Дякуємо, ми зв'яжемося з вами</div>
+      <div id="error-msg" class="text-danger mt-1 d-none"></div>
     </div>
 
     <!-- ===== СПОСІБ ДОСТАВКИ ===== -->
@@ -145,5 +136,4 @@
 
 {% block scripts %}
   <script src="{{ url_for('static', filename='js/shop/checkout.js') }}"></script>
-{% if config.TELEGRAM_BOT_USERNAME %}<script src="{{ url_for('static', filename='js/shop/telegram_verify.js') }}"></script>{% endif %}
 {% endblock %}

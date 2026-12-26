@@ -23,6 +23,7 @@ def telegram_status():
     if not item or not item.phone:
         return jsonify({"verified": False})
     session["phone_verified"] = item.phone
+    session["phone_verified_by"] = "telegram"
     return jsonify({"verified": True, "phone": item.phone})
 
 

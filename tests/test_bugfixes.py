@@ -48,13 +48,16 @@ def test_nova_poshta_requires_warehouse(app, client, sample_data):
     assert Order.query.count() == 0
 
 
-def test_code_is_sent_by_sms_and_not_returned_to_browser(client, monkeypatch):
-    sent = []
-    monkeypatch.setattr("blueprints.shop.routes.send_sms", lambda phone, text: sent.append(text))
+def test_demo_code_order_is_marked_unverified(app, client, sample_data):
+    phone = "+380991112233"
+    client.post("/cart/add", json={"product_id": sample_data["product_id"]})
+    code = client.post("/verify/send", json={"phone": phone}).json["demo_code"]
+    assert client.post("/verify/check", json={"phone": phone, "code": code}).json["ok"]
+    form = {"name": "Тест", "phone": phone, "delivery_type": "pickup"}
 
-    response = client.post("/verify/send", json={"phone": "+380991112233"})
+    app.config["TELEGRAM_BOT_USERNAME"] = "test_bot"
+    client.post("/checkout", data={**form, "contact_method": "telegram"})
+    assert Order.query.count() == 0
 
-    assert response.json == {"ok": True}
-    code = sent[0].split()[-1]
-    check = client.post("/verify/check", json={"phone": "+380991112233", "code": code})
-    assert check.json["ok"]
+    client.post("/checkout", data={**form, "contact_method": "phone"})
+    assert Order.query.one().phone_verified is False

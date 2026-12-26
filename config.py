@@ -35,9 +35,6 @@ class Config:
     # Ім'я бота без @. Якщо задане, телефон підтверджується через Telegram
     TELEGRAM_BOT_USERNAME = os.environ.get("TELEGRAM_BOT_USERNAME")
 
-    # OTP_DEMO=1 залишає демо-код поруч із Telegram (лише для навчання!)
-    OTP_DEMO = os.environ.get("OTP_DEMO") == "1"
-
     # Секрет webhook: довільний рядок з латинських літер і цифр
     TELEGRAM_WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET")
 

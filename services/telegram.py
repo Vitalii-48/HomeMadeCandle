@@ -81,6 +81,7 @@ def _build_message(order) -> str:
         f"━━━━━━━━━━━━━━━━━━━━\n"
         f"👤 <b>Ім'я:</b> {escape(order.customer_name or '')}\n"
         f"📞 <b>Телефон:</b> {escape(order.phone or '')}\n"
+        f"{'' if order.phone_verified else '⚠️ Номер не підтверджено' + chr(10)}"
         f"📲 <b>Зв'язок:</b> {contact}\n"
         f"━━━━━━━━━━━━━━━━━━━━\n"
         f"📦 <b>Доставка:</b> {delivery}\n"

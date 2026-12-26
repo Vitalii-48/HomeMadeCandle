@@ -8,52 +8,98 @@ document.addEventListener('DOMContentLoaded', () => {
   const apiUrls = document.getElementById('api-urls').dataset;
 
   // ─────────────────────────────────────────────
-  // OTP: ВІДПРАВКА КОДУ ВЕРИФІКАЦІЇ
+  // СПОСІБ ЗВ'ЯЗКУ: показуємо лише потрібні поля
   // ─────────────────────────────────────────────
-  document.getElementById('send-code-btn').addEventListener('click', async () => {
-    const phone = document.getElementById('phone').value.trim();
-    if (!phone) { alert('Введіть номер телефону'); return; }
+  const method    = document.getElementById('contact-method');
+  const phoneInput = document.getElementById('phone');
+  const codeInput = document.getElementById('code-input');
+  const submitBtn = document.getElementById('submit-btn');
+  const tgButton  = document.getElementById('tg-verify-btn');
+  const tgLink    = document.getElementById('tg-link');
+  let timer = null;
 
-    const res  = await fetch(apiUrls.sendUrl, {
-      method:  'POST',
+  const show = (id, visible) => document.getElementById(id).classList.toggle('d-none', !visible);
+  const usesBot = () => method.value === 'telegram' && method.dataset.telegram === 'bot';
+
+  // Скидаємо попереднє підтвердження
+  function reset() {
+    clearInterval(timer);
+    submitBtn.disabled = true;
+    tgButton.disabled = false;
+    tgButton.textContent = "Зв'язатися через Telegram";
+    codeInput.value = '';
+    ['code-section', 'verified-msg', 'error-msg', 'tg-link'].forEach(id => show(id, false));
+  }
+
+  method.addEventListener('change', () => {
+    reset();
+    phoneInput.value = '';
+    const bot = usesBot();
+    show('telegram-section', bot);
+    show('phone-section', !bot);
+    show('send-code-btn', !bot);
+    phoneInput.readOnly = false;
+    phoneInput.placeholder = '+380XXXXXXXXX';
+    document.getElementById('phone-label').textContent =
+      method.value === 'viber' ? 'Номер, на якому є Viber' : 'Телефон';
+  });
+  phoneInput.addEventListener('input', reset);
+
+  async function post(url, body) {
+    const res = await fetch(url, {
+      method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ phone })
+      body: JSON.stringify(body)
     });
-    const data = await res.json();
+    return res.json();
+  }
 
+  // ДЕМО-КОД
+  document.getElementById('send-code-btn').addEventListener('click', async () => {
+    const data = await post(apiUrls.sendUrl, { phone: phoneInput.value.trim() });
     if (data.ok) {
-      document.getElementById('code-section').style.display = 'block';
-      alert('SMS з кодом надіслано. Введіть код з повідомлення.');
+      show('code-section', true);
+      const hint = `Демо-версія: SMS не надсилається, введіть код ${data.demo_code}`;
+      document.getElementById('demo-hint').textContent = hint;
+      alert(hint);
+      codeInput.focus();
     } else {
       alert(data.error || 'Помилка при відправці коду');
     }
   });
 
-  // ─────────────────────────────────────────────
-  // OTP: ПЕРЕВІРКА КОДУ ВЕРИФІКАЦІЇ
-  // ─────────────────────────────────────────────
   document.getElementById('verify-btn').addEventListener('click', async () => {
-    const phone    = document.getElementById('phone').value.trim();
-    const code     = document.getElementById('code-input').value.trim();
-    const errorMsg = document.getElementById('error-msg');
-
-    const res  = await fetch(apiUrls.checkUrl, {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ phone, code })
+    const data = await post(apiUrls.checkUrl, {
+      phone: phoneInput.value.trim(), code: codeInput.value.trim()
     });
-    const data = await res.json();
+    show('verified-msg', data.ok);
+    show('error-msg', !data.ok);
+    document.getElementById('error-msg').textContent = data.error || 'Невірний код';
+    submitBtn.disabled = !data.ok;
+  });
 
-    if (data.ok) {
-      // Верифікація успішна — показуємо підтвердження і розблоковуємо submit
-      document.getElementById('verified-msg').style.display = 'block';
-      errorMsg.style.display                                = 'none';
-      document.getElementById('submit-btn').disabled        = false;
-      document.getElementById('verify-btn').disabled        = true;
-    } else {
-      errorMsg.textContent   = data.error || 'Невірний код';
-      errorMsg.style.display = 'block';
-    }
+  // TELEGRAM: чекаємо, поки клієнт поділиться контактом у боті
+  tgButton.addEventListener('click', async () => {
+    tgButton.disabled = true;
+    const { url } = await post('/verify/telegram/start', {});
+    tgLink.href = url;
+    show('tg-link', true);
+
+    let attempts = 0;
+    timer = setInterval(async () => {
+      const data = await (await fetch('/verify/telegram/status')).json();
+      if (!usesBot() || (!data.verified && ++attempts < 200)) return;
+      clearInterval(timer);
+      show('tg-link', false);
+      tgButton.disabled = data.verified;
+      if (data.verified) {
+        phoneInput.value = data.phone;
+        phoneInput.readOnly = true;
+        show('phone-section', true);
+        submitBtn.disabled = false;
+        tgButton.textContent = '✅ Номер підтверджено';
+      }
+    }, 3000);
   });
 
   // Перевірка до відправки, щоб не втратити заповнену форму

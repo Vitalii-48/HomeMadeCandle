@@ -5,7 +5,6 @@ from extensions import db
 from models import Product, Color, Order, Composition
 from services.cart import CartService
 from services.orders import create_order
-from services.sms import send_sms
 from services.otp import generate_otp, verify_otp
 from services.nova_poshta import search_cities, get_warehouses
 from services.telegram import send_order_notification
@@ -182,7 +181,14 @@ def checkout():
         if error:
             return render_template("shop/checkout.html", error=error)
 
-        order = create_order(form, cart)
+        # По-справжньому номер підтверджує лише Telegram, демо-код ні
+        by_telegram = session.get("phone_verified_by") == "telegram"
+        if (form["contact_method"] == "telegram" and not by_telegram
+                and current_app.config.get("TELEGRAM_BOT_USERNAME")):
+            return render_template("shop/checkout.html",
+                                   error="Підтвердіть номер через Telegram")
+
+        order = create_order(form, cart, phone_verified=by_telegram)
         CartService.clear()
         session["last_order_id"] = order.id
         session.pop("phone_verified", None)
@@ -213,14 +219,12 @@ def order_success(order_id):
 # ─────────────────────────────────────────────
 @bp.route("/verify/send", methods=["POST"])
 def send_verification():
-    if current_app.config.get("TELEGRAM_BOT_USERNAME") and not current_app.config.get("OTP_DEMO"):
-        abort(404)
     phone = request.get_json().get("phone", "").strip()
     if not PHONE_RE.match(phone):
         return jsonify({"ok": False, "error": "Номер у форматі +380XXXXXXXXX"})
     code = generate_otp(phone)
-    send_sms(phone, f"HomeMadeCandle: ваш код {code}")
-    return jsonify({"ok": True})
+    # ДЕМО: замість SMS віддаємо код у браузер, щоб показати його на сторінці
+    return jsonify({"ok": True, "demo_code": code})
 
 
 # ─────────────────────────────────────────────
@@ -229,8 +233,6 @@ def send_verification():
 # ─────────────────────────────────────────────
 @bp.route("/verify/check", methods=["POST"])
 def check_verification():
-    if current_app.config.get("TELEGRAM_BOT_USERNAME") and not current_app.config.get("OTP_DEMO"):
-        abort(404)  # демо-код вимкнено, інакше бота можна обійти
     data  = request.get_json()
     phone = data.get("phone", "")
     code  = data.get("code", "")

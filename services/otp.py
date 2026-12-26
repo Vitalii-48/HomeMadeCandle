@@ -3,17 +3,17 @@
 # Код зберігається у Flask-сесії — серверна БД не потрібна.
 # Термін дії: 5 хвилин.
 
-import random
+import secrets
 import time
 from flask import session
 
 OTP_TTL = 300       # термін дії коду в секундах (5 хвилин)
-OTP_DIGITS = 4      # кількість цифр у коді
+OTP_DIGITS = 4  # кількість цифр у коді
 
 
 def generate_otp(phone: str) -> str:
     """
-    Генерує 4-значний OTP-код та зберігає його у сесії.
+    Зберігає демонстраційний OTP-код та зберігає його у сесії.
 
     Кожен новий виклик перезаписує попередній код для цього телефону.
     У продакшені код треба надсилати через SMS-сервіс (Twilio, Turbosms тощо).
@@ -24,7 +24,7 @@ def generate_otp(phone: str) -> str:
     Returns:
         str: згенерований код (для dev-режиму повертається у відповіді API).
     """
-    code = str(random.randint(10 ** (OTP_DIGITS - 1), 10 ** OTP_DIGITS - 1))
+    code = str(secrets.randbelow(9000) + 1000)  # від 1000 до 9999
     session["otp"] = {
         "code": code,
         "phone": phone,
@@ -73,4 +73,5 @@ def verify_otp(phone: str, code: str) -> bool:
     # Код вірний — очищаємо та фіксуємо верифікований номер
     session.pop("otp", None)
     session["phone_verified"] = phone
+    session["phone_verified_by"] = "code"
     return True

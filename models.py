@@ -135,6 +135,9 @@ class Order(db.Model):
     """
 
     id = db.Column(db.Integer, primary_key=True)
+    # True лише якщо номер отримано з Telegram
+    phone_verified = db.Column(db.Boolean, nullable=False, default=False,
+                               server_default=db.false())
     order_number = db.Column(db.String(20), unique=True, nullable=True, index=True)  # Публічний номер замовлення
     customer_name = db.Column(db.String(120))
     phone = db.Column(db.String(32))
