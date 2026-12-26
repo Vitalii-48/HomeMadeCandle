@@ -87,26 +87,39 @@
     </div>
 
     <div class="col-12" id="np-section">
-      <div class="row g-2">
-
+      <div class="row g-3">
         <div class="col-12 col-md-6">
-          <label class="form-label">Місто</label>
+          <label class="form-label" for="np-city-input">Місто</label>
           <input type="text" id="np-city-input" class="form-control"
-                 placeholder="Введіть місто..." autocomplete="off">
+                 placeholder="Почніть вводити назву міста" autocomplete="off">
           <input type="hidden" name="np_city_name" id="np-city-name">
           <div id="city-suggestions" class="list-group mt-1" style="display:none"></div>
         </div>
 
-        <div class="col-12 col-md-6">
-          <label class="form-label">Пункт видачі</label>
-          <input type="text" id="np-warehouse-search" class="form-control mb-2"
-                 placeholder="Пошук за номером або вулицею" autocomplete="off" disabled>
-          <select name="np_warehouse" id="np-warehouse" class="form-select" disabled>
-            <option value="">Спочатку оберіть місто</option>
-          </select>
+        <div class="col-12 col-md-6 d-none" id="np-point-section">
+          <div class="d-flex gap-3 mb-2">
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="np_point_type"
+                     id="type-branch" value="Відділення" checked>
+              <label class="form-check-label" for="type-branch">Відділення</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="np_point_type"
+                     id="type-postomat" value="Поштомат">
+              <label class="form-check-label" for="type-postomat">Поштомат</label>
+            </div>
+          </div>
+          <input type="text" id="np-warehouse-search" class="form-control" autocomplete="off"
+                 aria-label="Пункт видачі">
+          <input type="hidden" name="np_warehouse" id="np-warehouse">
+          <div id="np-warehouse-list" class="list-group mt-1 overflow-auto d-none"
+               style="max-height: 240px"></div>
         </div>
-
       </div>
+    </div>
+
+    <div class="col-12 d-none" id="pickup-section">
+      <div class="alert alert-light border mb-0">Адресу самовивозу повідомимо після замовлення.</div>
     </div>
 
     <div class="col-12">

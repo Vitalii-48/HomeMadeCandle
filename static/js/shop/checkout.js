@@ -96,14 +96,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isNp && (!document.getElementById('np-city-name').value
               || !document.getElementById('np-warehouse').value)) {
       e.preventDefault();
-      alert('Оберіть місто зі списку та відділення');
+      alert('Оберіть місто та пункт видачі зі списку');
     }
   });
 
   document.querySelectorAll('input[name="delivery_type"]').forEach(radio => {
     radio.addEventListener('change', () => {
-      document.getElementById('np-section').style.display =
-        radio.value === 'nova_poshta' ? 'block' : 'none';
+      const isNp = radio.value === 'nova_poshta';
+      show('np-section', isNp);
+      show('pickup-section', !isNp);
     });
   });
 
@@ -111,12 +112,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('np-city-input').addEventListener('input', function () {
     clearTimeout(cityTimeout);
     document.getElementById('np-city-name').value = '';
-    const warehouseSelect = document.getElementById('np-warehouse');
-    warehouseSelect.innerHTML = '<option value="">Спочатку оберіть місто</option>';
-    warehouseSelect.disabled = true;
-    const warehouseSearch = document.getElementById('np-warehouse-search');
-    warehouseSearch.value = '';
-    warehouseSearch.disabled = true;
+    show('np-point-section', false);
+    document.getElementById('np-warehouse').value = '';
     const q = this.value.trim();
 
     if (q.length < 2) {
@@ -150,36 +147,65 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 300);
   });
 
+  const pointSearch = document.getElementById('np-warehouse-search');
+  const pointList   = document.getElementById('np-warehouse-list');
+  const pointValue  = document.getElementById('np-warehouse');
+  let warehouses = [];
+
+  const pointType = () => document.querySelector('input[name="np_point_type"]:checked').value;
+
+  // Clears the chosen point, e.g. after switching between branch and postomat
+  function resetPoint() {
+    pointValue.value = '';
+    pointSearch.value = '';
+    pointSearch.placeholder = `${pointType()}: номер або вулиця`;
+    show('np-warehouse-list', false);
+  }
+
+  function showPoints() {
+    const text = pointSearch.value.trim().toLowerCase();
+    const isPostomat = pointType() === 'Поштомат';
+    const found = warehouses.filter(w =>
+      w.name.startsWith('Поштомат') === isPostomat && w.name.toLowerCase().includes(text));
+
+    pointList.replaceChildren(...found.map(w => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'list-group-item list-group-item-action';
+      item.textContent = w.name;
+      item.addEventListener('click', () => {
+        pointValue.value = w.name;
+        pointSearch.value = w.name;
+        show('np-warehouse-list', false);
+      });
+      return item;
+    }));
+    if (!found.length) pointList.textContent = 'Нічого не знайдено';
+    show('np-warehouse-list', true);
+  }
+
   async function loadWarehouses(cityRef) {
-    const res        = await fetch(`${apiUrls.warehousesUrl}?city_ref=${cityRef}`);
-    const warehouses = await res.json();
-    const select     = document.getElementById('np-warehouse');
-    select.disabled  = false;
-
-    const search = document.getElementById('np-warehouse-search');
-    search.disabled = false;
-    search.value = '';
-    search.oninput = () => showWarehouses(warehouses, search.value);
-    showWarehouses(warehouses, '');
+    const res = await fetch(`${apiUrls.warehousesUrl}?city_ref=${cityRef}`);
+    warehouses = await res.json();
+    resetPoint();
+    show('np-point-section', true);
   }
 
-  function showWarehouses(warehouses, query) {
-    const select = document.getElementById('np-warehouse');
-    const text   = query.trim().toLowerCase();
-    const found  = warehouses.filter(w => w.name.toLowerCase().includes(text));
-    select.replaceChildren(new Option(found.length ? 'Оберіть пункт видачі' : 'Нічого не знайдено', ''));
-
-    const groups = {
-      'Відділення': found.filter(w => !w.name.startsWith('Поштомат')),
-      'Поштомати':  found.filter(w => w.name.startsWith('Поштомат')),
-    };
-    Object.entries(groups).forEach(([label, items]) => {
-      if (!items.length) return;
-      const group = document.createElement('optgroup');
-      group.label = label;
-      items.forEach(w => group.appendChild(new Option(w.name, w.name)));
-      select.appendChild(group);
-    });
-  }
+  pointSearch.addEventListener('focus', () => {
+    pointSearch.select();
+    if (!pointValue.value) showPoints();
+  });
+  pointSearch.addEventListener('input', () => {
+    pointValue.value = '';
+    showPoints();
+  });
+  pointSearch.addEventListener('click', showPoints);
+  document.querySelectorAll('input[name="np_point_type"]').forEach(radio =>
+    radio.addEventListener('change', resetPoint));
+  document.addEventListener('click', e => {
+    if (!document.getElementById('np-point-section').contains(e.target)) {
+      show('np-warehouse-list', false);
+    }
+  });
 
 });
