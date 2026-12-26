@@ -23,7 +23,7 @@ Python 3.12+, Flask 3, SQLAlchemy 2, Alembic, PostgreSQL, Supabase Storage, Pill
 ```
 app.py               application factory and CLI commands
 blueprints/          public, shop and admin routes
-services/            business logic: cart, orders, images, Telegram, SMS, Nova Poshta
+services/            business logic: cart, orders, images, phone verification, Telegram, Nova Poshta
 models.py            database models
 migrations/          Alembic migrations
 templates/, static/  frontend

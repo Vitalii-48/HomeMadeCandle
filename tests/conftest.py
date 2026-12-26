@@ -10,6 +10,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from app import create_app
+from blueprints.admin.auth import failed_logins
 from extensions import db
 from models import Color, Composition, Product, User
 
@@ -91,3 +92,9 @@ def admin_user(app):
         db.session.add(user)
         db.session.commit()
         return user
+
+
+@pytest.fixture(autouse=True)
+def reset_login_lock():
+    """Блокування входу живе в пам'яті, тому очищаємо його між тестами."""
+    failed_logins.clear()

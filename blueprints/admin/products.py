@@ -1,10 +1,11 @@
 # blueprints/admin/products.py
-from sqlalchemy import select, update, func
+from sqlalchemy import select, update
 from flask import render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required
 from extensions import db
 from models import Product, Color, ProductImage, OrderItem, ColorPalette
-from services.images import save_image, delete_images
+from services.images import delete_images
+from services.photos import add_product_photos
 from . import bp
 
 
@@ -92,25 +93,9 @@ def product_edit(product_id=None):
                 ))
 
         # Збереження завантажених зображень
-        files = request.files.getlist("images[]")
-        max_order = db.session.scalar(
-            select(func.max(ProductImage.sort_order))
-            .where(ProductImage.product_id == product.id)
-        )
-        max_order = -1 if max_order is None else max_order
-
-        for i, file in enumerate(files):
-            if file and file.filename:
-                try:
-                    filename, preview = save_image(file)
-                    db.session.add(ProductImage(
-                        product_id=product.id,
-                        filename=filename,
-                        preview_filename=preview,
-                        sort_order=max_order + 1 + i
-                    ))
-                except Exception as e:
-                    flash(f"Помилка завантаження {file.filename}: {e}")
+        _, errors = add_product_photos(product.id, request.files.getlist("images[]"))
+        for error in errors:
+            flash(error)
 
         db.session.commit()
         flash("Дані збережено!")
@@ -155,27 +140,9 @@ def product_edit(product_id=None):
 @bp.route("/products/<int:product_id>/images/add", methods=["POST"])
 @login_required
 def image_add(product_id):
-    files = request.files.getlist("images[]")
-    max_order = db.session.scalar(
-        select(func.max(ProductImage.sort_order))
-        .where(ProductImage.product_id == product_id)
-    )
-    max_order = -1 if max_order is None else max_order
-
-    saved = 0
-    for i, file in enumerate(files):
-        if file and file.filename:
-            try:
-                filename, preview = save_image(file)
-                db.session.add(ProductImage(
-                    product_id=product_id,
-                    filename=filename,
-                    preview_filename=preview,
-                    sort_order=max_order + 1 + i
-                ))
-                saved += 1
-            except Exception as e:
-                flash(f"Помилка завантаження {file.filename}: {e}")
+    saved, errors = add_product_photos(product_id, request.files.getlist("images[]"))
+    for error in errors:
+        flash(error)
 
     if saved:
         db.session.commit()

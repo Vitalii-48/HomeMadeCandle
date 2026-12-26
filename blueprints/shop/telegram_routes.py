@@ -3,6 +3,7 @@ from hmac import compare_digest
 from flask import abort, current_app, jsonify, request, session
 
 from extensions import csrf
+from services import verification
 from services.telegram_verify import create_request, get_active, handle_update
 from . import bp
 
@@ -12,7 +13,7 @@ def telegram_start():
     bot = current_app.config.get("TELEGRAM_BOT_USERNAME")
     if not bot:
         abort(404)
-    session.pop("phone_verified", None)
+    verification.reset()
     session["tg_token"] = create_request()
     return jsonify({"url": f"https://t.me/{bot}?start={session['tg_token']}"})
 
@@ -22,8 +23,7 @@ def telegram_status():
     item = get_active(session.get("tg_token"))
     if not item or not item.phone:
         return jsonify({"verified": False})
-    session["phone_verified"] = item.phone
-    session["phone_verified_by"] = "telegram"
+    verification.confirm(item.phone, by="telegram")
     return jsonify({"verified": True, "phone": item.phone})
 
 

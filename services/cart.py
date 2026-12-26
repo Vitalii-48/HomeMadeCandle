@@ -7,6 +7,15 @@
 
 from flask import session
 
+from extensions import db
+from models import Color, Composition, Product
+
+
+def price_with_color(product: Product, color: Color | None) -> int:
+    """Ціна товару з урахуванням надбавки за колір (у відсотках)."""
+    modifier = color.price_modifier if color else 0
+    return round(product.price * (1 + modifier / 100))
+
 
 class CartService:
     KEY = "cart"  # ключ у Flask-сесії
@@ -89,3 +98,29 @@ class CartService:
     def count(cls) -> int:
         """Повертає загальну кількість одиниць товарів у кошику (для бейджа в навбарі)."""
         return sum(item.get("quantity", 0) for item in cls.get())
+
+    @classmethod
+    def get_items(cls) -> tuple[list, int]:
+        """Позиції кошика з об'єктами з бази та загальна сума."""
+        items = []
+        for index, entry in enumerate(cls.get()):
+            item = {"index": index, "quantity": entry["quantity"],
+                    "unit_price": entry["unit_price"]}
+            if entry.get("product_id"):
+                product = db.session.get(Product, entry["product_id"])
+                if not product:
+                    continue
+                color_id = entry.get("color_id")
+                item["product"] = product
+                item["color"] = db.session.get(Color, color_id) if color_id else None
+                images = product.images
+            else:
+                composition = db.session.get(Composition, entry.get("composition_id"))
+                if not composition:
+                    continue
+                item["composition"] = composition
+                images = composition.images
+            item["cover"] = images[0] if images else None
+            item["subtotal"] = item["unit_price"] * item["quantity"]
+            items.append(item)
+        return items, sum(item["subtotal"] for item in items)

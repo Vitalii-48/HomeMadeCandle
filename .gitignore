@@ -24,4 +24,4 @@ pytest-cache-files-*/
 .idea/
 .vscode/
 
-README_git.md
+CHECKLIST.md

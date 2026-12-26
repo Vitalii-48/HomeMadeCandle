@@ -1,4 +1,5 @@
-# services/otp.py
+# services/verification.py
+# Уся робота з ключами сесії про підтверджений номер зібрана тут.
 # Генерація та верифікація одноразових кодів підтвердження телефону (OTP).
 # Код зберігається у Flask-сесії — серверна БД не потрібна.
 # Термін дії: 5 хвилин.
@@ -11,7 +12,7 @@ OTP_TTL = 300       # термін дії коду в секундах (5 хви
 OTP_DIGITS = 4  # кількість цифр у коді
 
 
-def generate_otp(phone: str) -> str:
+def generate_code(phone: str) -> str:
     """
     Зберігає демонстраційний OTP-код та зберігає його у сесії.
 
@@ -33,7 +34,7 @@ def generate_otp(phone: str) -> str:
     return code
 
 
-def verify_otp(phone: str, code: str) -> bool:
+def check_code(phone: str, code: str) -> bool:
     """
     Перевіряє OTP-код для вказаного телефону.
 
@@ -72,6 +73,24 @@ def verify_otp(phone: str, code: str) -> bool:
 
     # Код вірний — очищаємо та фіксуємо верифікований номер
     session.pop("otp", None)
-    session["phone_verified"] = phone
-    session["phone_verified_by"] = "code"
+    confirm(phone, by="code")
     return True
+
+
+def confirm(phone: str, by: str) -> None:
+    """Запам'ятовує підтверджений номер. by: "code" або "telegram"."""
+    session["phone_verified"] = phone
+    session["phone_verified_by"] = by
+
+
+def is_confirmed(phone: str) -> bool:
+    return session.get("phone_verified") == phone
+
+
+def confirmed_by_telegram() -> bool:
+    return session.get("phone_verified_by") == "telegram"
+
+
+def reset() -> None:
+    session.pop("phone_verified", None)
+    session.pop("phone_verified_by", None)

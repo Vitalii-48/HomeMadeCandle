@@ -3,9 +3,9 @@
 from flask import render_template, request, redirect, url_for, jsonify, session, abort, current_app
 from extensions import db
 from models import Product, Color, Order, Composition
-from services.cart import CartService
+from services.cart import CartService, price_with_color
 from services.orders import create_order
-from services.otp import generate_otp, verify_otp
+from services import verification
 from services.nova_poshta import search_cities, get_warehouses
 from services.telegram import send_order_notification
 from . import bp
@@ -44,11 +44,6 @@ def validate_checkout(form) -> str | None:
 # Допоміжна функція: ціна з урахуванням кольору
 # price_modifier — відсоток надбавки (наприклад, 10 = +10% до базової ціни)
 # ─────────────────────────────────────────────
-def price_with_color(product, color):
-    modifier = color.price_modifier if color else 0.0
-    return round(product.price * (1 + modifier / 100))
-
-
 # ─────────────────────────────────────────────
 # СТОРІНКА КОШИКА
 # ─────────────────────────────────────────────
@@ -62,48 +57,7 @@ def cart():
         session['cart_back_url'] = referrer
     back_url = session.get('cart_back_url') or url_for('public.catalog')
 
-    cart  = CartService.get()
-    items = []
-    total = 0.0
-
-    for i, it in enumerate(cart):
-
-        # ── Товар ──
-        if it.get("product_id"):
-            product = db.session.get(Product, it["product_id"])
-            if not product:
-                continue
-            color    = db.session.get(Color, it["color_id"]) if it.get("color_id") else None
-            price    = it["unit_price"] if it["unit_price"] is not None else price_with_color(product, color)
-            subtotal = price * it["quantity"]
-            total   += subtotal
-            cover    = product.images[0] if product.images else None
-            items.append({
-                "index":      i,
-                "product":    product,
-                "color":      color,
-                "quantity":   it["quantity"],
-                "unit_price": price,
-                "subtotal":   subtotal,
-                "cover":      cover,
-            })
-
-        # ── Композиція (набір свічок) ──
-        else:
-            composition = db.session.get(Composition, it.get("composition_id"))
-            if not composition:
-                continue
-            subtotal = it["unit_price"] * it["quantity"]
-            total   += subtotal
-            cover    = composition.images[0] if composition.images else None
-            items.append({
-                "index":       i,
-                "composition": composition,
-                "quantity":    it["quantity"],
-                "unit_price":  it["unit_price"],
-                "subtotal":    subtotal,
-                "cover":       cover,
-            })
+    items, total = CartService.get_items()
 
     return render_template("shop/cart.html", items=items, total=total, back_url=back_url)
 
@@ -169,7 +123,7 @@ def checkout():
         phone = form.get("phone", "")
 
         # Перевіряємо що номер телефону верифіковано через OTP у цій сесії
-        if session.get("phone_verified") != phone:
+        if not verification.is_confirmed(phone):
             return render_template("shop/checkout.html",
                                    error="Підтвердіть номер телефону")
 
@@ -182,7 +136,7 @@ def checkout():
             return render_template("shop/checkout.html", error=error)
 
         # По-справжньому номер підтверджує лише Telegram, демо-код ні
-        by_telegram = session.get("phone_verified_by") == "telegram"
+        by_telegram = verification.confirmed_by_telegram()
         if (form["contact_method"] == "telegram" and not by_telegram
                 and current_app.config.get("TELEGRAM_BOT_USERNAME")):
             return render_template("shop/checkout.html",
@@ -191,7 +145,7 @@ def checkout():
         order = create_order(form, cart, phone_verified=by_telegram)
         CartService.clear()
         session["last_order_id"] = order.id
-        session.pop("phone_verified", None)
+        verification.reset()
 
         # Відправляємо повідомлення в Telegram після успішного збереження.
         # Помилка відправки не скасовує замовлення (обробляється всередині сервісу).
@@ -222,7 +176,7 @@ def send_verification():
     phone = request.get_json().get("phone", "").strip()
     if not PHONE_RE.match(phone):
         return jsonify({"ok": False, "error": "Номер у форматі +380XXXXXXXXX"})
-    code = generate_otp(phone)
+    code = verification.generate_code(phone)
     # ДЕМО: замість SMS віддаємо код у браузер, щоб показати його на сторінці
     return jsonify({"ok": True, "demo_code": code})
 
@@ -236,7 +190,7 @@ def check_verification():
     data  = request.get_json()
     phone = data.get("phone", "")
     code  = data.get("code", "")
-    if verify_otp(phone, code):
+    if verification.check_code(phone, code):
         return jsonify({"ok": True})
     return jsonify({"ok": False, "error": "Невірний або прострочений код"})
 
