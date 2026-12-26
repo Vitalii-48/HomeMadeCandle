@@ -61,6 +61,11 @@ def save_image(file_storage) -> tuple[str, str]:
     preview_name = f"preview_{unique_name}"
 
     file_bytes = file_storage.read()
+    # перевіряємо вміст ДО завантаження, щоб у сховищі не лишалося сміття
+    try:
+        Image.open(BytesIO(file_bytes)).verify()
+    except Exception as error:
+        raise ValueError("Файл пошкоджений або не є зображенням") from error
     supabase = _get_supabase()
 
     # Завантажуємо оригінал

@@ -8,7 +8,7 @@
       <div class="list-group-item">
         <div class="d-flex justify-content-between">
           <div>
-            <div class="fw-semibold">#{{ o.id }} • {{ o.customer_name }}</div>
+            <div class="fw-semibold">#{{ o.order_number }} • {{ o.customer_name }}</div>
             <div class="small text-muted">{{ o.contact_method }}: {{ o.phone }}
               {% if not o.phone_verified %}<span class="badge bg-secondary">номер не підтверджено</span>{% endif %}</div>
             <div class="small text-muted">
@@ -56,7 +56,7 @@
 
           <!-- Видалення -->
           <form method="post" action="{{ url_for('admin.order_delete', order_id=o.id) }}"
-                onsubmit="return confirm('Видалити замовлення #{{ o.id }}?');">
+                onsubmit="return confirm('Видалити замовлення #{{ o.order_number }}?');">
             <button type="submit" class="btn btn-sm btn-danger">Видалити</button>
           </form>
         </div>
