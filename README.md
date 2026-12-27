@@ -70,3 +70,7 @@ Use separate bots for local development and production: one bot cannot use polli
 ```bash
 python -m pytest
 ```
+
+## AI assistance
+
+Built with the help of AI tools (Claude) for code review, refactoring and testing.
