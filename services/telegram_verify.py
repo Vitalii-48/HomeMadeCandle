@@ -53,8 +53,8 @@ def handle_update(update: dict) -> None:
     if text.startswith("/start "):
         item = get_active(text.split(maxsplit=1)[1])
         if not item or item.phone:
-            answer = "Це посилання вже використане. Поверніться на сайт." if not item\
-                else "Посилання застаріло. Почніть спочатку на сайті."
+            answer = ("Посилання застаріло. Почніть спочатку на сайті." if not item
+                      else "Це посилання вже використане. Поверніться на сайт.")
             _reply(chat_id, answer)
             return
         item.chat_id = chat_id
@@ -65,6 +65,10 @@ def handle_update(update: dict) -> None:
             "Підтверджуйте, лише якщо ви самі зараз оформлюєте замовлення.",
             {"keyboard": [[button]], "resize_keyboard": True, "one_time_keyboard": True},
         )
+
+    elif text == "/start":
+        _reply(chat_id, "Щоб підтвердити номер, почніть оформлення на сайті.")
+
     elif contact:
         # Reject forwarded contacts of other people
         if contact.get("user_id") != message.get("from", {}).get("id"):
