@@ -53,7 +53,9 @@ def handle_update(update: dict) -> None:
     if text.startswith("/start "):
         item = get_active(text.split(maxsplit=1)[1])
         if not item or item.phone:
-            _reply(chat_id, "Посилання застаріло. Почніть спочатку на сайті.")
+            answer = "Це посилання вже використане. Поверніться на сайт." if not item\
+                else "Посилання застаріло. Почніть спочатку на сайті."
+            _reply(chat_id, answer)
             return
         item.chat_id = chat_id
         db.session.commit()
